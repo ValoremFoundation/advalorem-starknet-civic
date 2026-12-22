@@ -830,8 +830,9 @@ window.mintCivicVaultNft = async function(key) {
   const val = parseFloat(document.getElementById('amt-' + key)?.value || '0');
   if (!cfg || !val || val <= 0) { if (st) st.textContent = 'Enter a valid amount.'; return; }
   const bals = window.__civicBals || {};
-  if ((cfg.sym === 'USDC' || cfg.sym === 'STRK') && typeof bals[cfg.sym] === 'number' && bals[cfg.sym] < val) {
-    if (st) st.innerHTML = 'Insufficient <strong>' + cfg.sym + '</strong> balance (' + bals[cfg.sym].toFixed(2) + ' ' + cfg.sym + '). Use <strong>avSTRK</strong> to mint with STRK, or fund ' + cfg.sym + ' first.';
+  const needsSwap = (cfg.sym === 'USDC' && Number(bals.USDC || 0) < val && Number(bals.STRK || 0) > 0);
+  if (!needsSwap && (cfg.sym === 'USDC' || cfg.sym === 'STRK') && typeof bals[cfg.sym] === 'number' && bals[cfg.sym] < val) {
+    if (st) st.innerHTML = 'Insufficient <strong>' + cfg.sym + '</strong> balance (' + bals[cfg.sym].toFixed(2) + ' ' + cfg.sym + ').';
     return;
   }
   const w = window.__civicWallet || window.starknet_argentX || window.starknet_braavos || window.starknet;
@@ -841,11 +842,40 @@ window.mintCivicVaultNft = async function(key) {
     const raw = BigInt(Math.round(val * Math.pow(10, cfg.decimals)));
     const low = '0x' + (raw & ((1n << 128n) - 1n)).toString(16);
     const high = '0x' + (raw >> 128n).toString(16);
-    const calls = [
-      { contractAddress: cfg.asset, entrypoint: 'approve', calldata: [cfg.vault, low, high] },
-      { contractAddress: cfg.vault, entrypoint: 'deposit', calldata: ['0x' + cfg.poolId.toString(16), low, high] }
-    ];
-    if (st) st.textContent = 'Confirm approve + deposit (auto-mints NFT) in wallet...';
+    let calls = [];
+    let depositLow = low, depositHigh = high;
+    if (needsSwap) {
+      if (st) st.textContent = 'Quoting Avnu STRK → USDC swap (2% fee)...';
+      const taker = String(w?.account?.address || w?.selectedAddress || '');
+      const STRK = '0x04718f5a0fc34cc1af16a1cdee98ffb20c31f5cd61d6ab07201858f4287c938d';
+      const OWNER = '0x039f301ea4c44c3fa15c23aa41a49a57ad6f406cd8422b69752f0611c84ff54e';
+      // Estimate STRK needed (~$0.0489/STRK, add 8% buffer so buyAmount >= val)
+      const estStrk = BigInt(Math.ceil((val / 0.045) * 1e6)) * (10n ** 12n);
+      const qUrl = '/ops/avnu/quotes?sellTokenAddress=' + STRK + '&buyTokenAddress=' + cfg.asset + '&sellAmount=0x' + estStrk.toString(16) + '&takerAddress=' + taker + '&integratorFees=0xc8&integratorFeeRecipient=' + OWNER + '&integratorName=AdValorem';
+      const qRes = await fetch(qUrl);
+      const quotes = await qRes.json();
+      if (!Array.isArray(quotes) || !quotes.length) throw new Error('No Avnu STRK → USDC route available');
+      const best = quotes[0];
+      const bRes = await fetch('/ops/avnu/build', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ quoteId: best.quoteId, takerAddress: taker, slippage: 0.03, includeApprove: true })
+      });
+      const built = await bRes.json();
+      if (!built?.calls?.length) throw new Error('Avnu swap build failed');
+      calls = built.calls.map(c => ({ contractAddress: c.contractAddress, entrypoint: c.entrypoint, calldata: c.calldata }));
+      // Deposit 96% of quoted buyAmount so slippage never causes transfer_from shortfall
+      const outUsdc = (BigInt(best.buyAmount) * 96n) / 100n;
+      depositLow = '0x' + (outUsdc & ((1n << 128n) - 1n)).toString(16);
+      depositHigh = '0x' + (outUsdc >> 128n).toString(16);
+      if (st) st.textContent = 'Confirm 1-click Avnu STRK → USDC swap + NFT mint in wallet...';
+    } else {
+      if (st) st.textContent = 'Confirm approve + deposit (auto-mints NFT) in wallet...';
+    }
+    calls.push(
+      { contractAddress: cfg.asset, entrypoint: 'approve', calldata: [cfg.vault, depositLow, depositHigh] },
+      { contractAddress: cfg.vault, entrypoint: 'deposit', calldata: ['0x' + cfg.poolId.toString(16), depositLow, depositHigh] }
+    );
     let txHash = '';
     if (w.account && w.account.execute) {
       const res = await w.account.execute(calls);
@@ -923,12 +953,17 @@ window.syncCivicButtonStates = function(connected, stkd) {
     if (!btn) return;
     const sym = vaults[k].sym;
     const bal = Number(bals[sym] || 0);
+    const strkBal = Number(bals.STRK || 0);
     if (!connected) {
       btn.disabled = true; btn.style.opacity = '0.35'; btn.style.cursor = 'not-allowed'; btn.style.filter = 'grayscale(0.7)'; btn.textContent = 'Connect Wallet';
-    } else if (bal <= 0) {
-      btn.disabled = true; btn.style.opacity = '0.4'; btn.style.cursor = 'not-allowed'; btn.style.filter = 'grayscale(0.7)'; btn.textContent = 'Need ' + sym + ' (0 bal)';
-    } else {
+    } else if (bal > 0) {
       btn.disabled = false; btn.style.opacity = '1'; btn.style.cursor = 'pointer'; btn.style.filter = 'none'; btn.textContent = 'Deposit ' + sym + ' & Mint NFT';
+    } else if (sym === 'USDC' && strkBal > 0) {
+      btn.disabled = false; btn.style.opacity = '1'; btn.style.cursor = 'pointer'; btn.style.filter = 'none'; btn.textContent = 'Auto-Swap STRK → USDC & Mint NFT';
+    } else if (sym === 'USTBL') {
+      btn.disabled = true; btn.style.opacity = '0.4'; btn.style.cursor = 'not-allowed'; btn.style.filter = 'grayscale(0.7)'; btn.textContent = 'Requires Spiko USTBL (KYC)';
+    } else {
+      btn.disabled = true; btn.style.opacity = '0.4'; btn.style.cursor = 'not-allowed'; btn.style.filter = 'grayscale(0.7)'; btn.textContent = 'Need ' + sym + ' (0 bal)';
     }
   });
 };
