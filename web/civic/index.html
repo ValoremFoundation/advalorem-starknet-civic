@@ -739,7 +739,8 @@ document.getElementById('cp-submit').onclick=()=>{
       else{calls=[{contractAddress:STRK,entrypoint:'approve',calldata:[POOL,lo,hi]},{contractAddress:POOL,entrypoint:mode==='add'?'add_to_delegation_pool':'enter_delegation_pool',calldata:[addr,amt.toString()]}];}
       st.textContent='Approve '+mode+' in your wallet…';
       const tx=await w.account.execute(calls);
-      st.innerHTML='Submitted! <a href="https://voyager.online/tx/'+(tx?.transaction_hash||tx)+'" target="_blank" rel="noopener" style="color:#73ffe1">View on Voyager ↗</a>';
+      window.openCivicNftModal(tx?.transaction_hash||tx, raw, 'STRK');
+      st.innerHTML='Submitted! <button type="button" class="civic-nft-flash" onclick="window.openCivicNftModal()" style="margin-left:8px;padding:4px 10px;border-radius:8px;border:0;background:linear-gradient(135deg,#2dd4bf,#a78bfa);color:#03111c;font-weight:800;font-size:11px;cursor:pointer">Mint NFT →</button> <a href="https://voyager.online/tx/'+(tx?.transaction_hash||tx)+'" target="_blank" rel="noopener" style="color:#73ffe1">View on Voyager ↗</a>';
     }catch(e){st.textContent='Error: '+String(e?.message||e);}
   };
   card.querySelector('.cp-new').onclick=()=>runCustom('new');
