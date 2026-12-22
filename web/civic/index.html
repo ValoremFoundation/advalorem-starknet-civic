@@ -278,7 +278,7 @@ footer{margin-top:44px;padding-top:20px;border-top:1px solid rgba(77,234,200,.15
       <strong style="color:#73ffe1">AdValorem RWA Wrappers:</strong> Deposit once into <code>avUSTBL</code>, <code>avRealEstate</code>, or <code>avCarbon</code> — keep <strong>98% of yield</strong> + auto-mint a portable Stakeholder NFT (<strong>2.00% fee → AdValorem</strong>).</div>
 
     <!-- AdValorem RWA Wrapper Cards -->
-    <div class="grid">
+    <div class="grid" id="civic-rwa-vaults">
       <div class="box" style="border-color:rgba(77,234,200,.4)">
         <span class="kicker" style="color:#73ffe1">MAINNET v2 · ERC-721 + 2% ROYALTY</span>
         <h3>avUSTBL (Spiko US T-Bills)</h3>
@@ -522,7 +522,7 @@ function render(key){
         const j=await r.json();
         if(j?.result?.length){
           const v=Number(BigInt(j.result[0])+(BigInt(j.result[1]||'0')<<128n))/(10**t.dec);
-          if(t.sym==='STRK'||t.sym==='USDC'||v>0)parts.push(v.toFixed(t.d)+' '+t.sym);
+          window.__civicBals=window.__civicBals||{};window.__civicBals[t.sym]=v;if(t.sym==='STRK'||t.sym==='USDC'||v>0)parts.push(v.toFixed(t.d)+' '+t.sym);
         }
       }catch(_){}
     }
@@ -545,7 +545,7 @@ function render(key){
             bAdd.className='sec'; bAdd.style.opacity='0.45'; bAdd.style.boxShadow='none'; bAdd.textContent='Add to Pool';
           }
         }
-        const tokSel=document.getElementById('loh-token');
+        const tokSel=document.getElementById('loh-tok');
         if(tokSel && parts.length && !parts.some(x=>x.includes('USDC')) && parts.some(x=>x.includes('STRK'))){
           tokSel.value='STRK';
         }
@@ -567,7 +567,18 @@ function render(key){
       if(wb){wb.scrollIntoView({behavior:'smooth',block:'center'});wb.style.outline='2px solid #4deac8';wb.style.borderRadius='12px';setTimeout(()=>wb.style.outline='',2500);}
       return;
     }
-    const tok=document.getElementById('loh-tok').value, raw=document.getElementById('loh-amt').value;
+    let tok=document.getElementById('loh-tok').value;
+    const raw=document.getElementById('loh-amt').value;
+    const bals=window.__civicBals||{};
+    if(tok==='USDC' && (bals.USDC||0)===0 && (bals.STRK||0)>0){
+      if(confirm('Your wallet has 0 USDC (and '+(bals.STRK||0).toFixed(1)+' STRK). Switch this contribution to STRK automatically?')){
+        tok='STRK'; document.getElementById('loh-tok').value='STRK';
+      } else { return; }
+    } else if(tok==='STRK' && (bals.STRK||0)===0 && (bals.USDC||0)>0){
+      if(confirm('Your wallet has 0 STRK (and '+(bals.USDC||0).toFixed(2)+' USDC). Switch this contribution to USDC automatically?')){
+        tok='USDC'; document.getElementById('loh-tok').value='USDC';
+      } else { return; }
+    }
     const STRK='0x04718f5a0fc34cc1af16a1cdee98ffb20c31f5cd61d6ab07201858f4287c938d';
     const USDC='0x053c91253bc9682c04929ca02ed00b3e423f6710d2ee7e0d5ebb06f3ecf368a8';
     const POOL='0x03db230b2fa1826e8cedfe02597faeffd9a3af763d2c3b894c38a4fb01480671';
@@ -610,6 +621,15 @@ function render(key){
         setMsg('Approve 1-click '+raw+' USDC → STRK auto-stake in your wallet…',false);
       }
       const tx=await w.account.execute(calls);
+      setTimeout(()=>{
+        const m=document.getElementById('civic-nft-prompt-modal');
+        if(m){
+          const txh=tx?.transaction_hash||'';
+          const info=document.getElementById('civic-nft-prompt-info');
+          if(info) info.innerHTML='Your <strong>'+raw+' '+tok+'</strong> stake is submitted'+(txh?' (<a href="https://voyager.online/tx/'+txh+'" target="_blank" rel="noopener" style="color:#73ffe1">Voyager ↗</a>)':'')+'. Mint a portable ERC-721 Stakeholder NFT in our live Mainnet v2 RWA vaults below?';
+          m.style.display='flex';
+        }
+      }, 400);
       const h=tx?.transaction_hash||tx;
       if(tok==='STRK')sessionStrk+=Number(raw)||0; else sessionUsdc+=Number(raw)||0;
       const ct=document.getElementById('loh-contrib-tot');
@@ -832,6 +852,19 @@ window.mintCivicVaultNft = async function(key) {
   }
 };
 </script>
+
+
+<div id="civic-nft-prompt-modal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(2,10,18,.78);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:16px">
+  <div style="max-width:440px;width:100%;padding:24px;border-radius:16px;background:#071826;border:1px solid rgba(77,234,200,.45);box-shadow:0 18px 48px rgba(0,0,0,.6)">
+    <div style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#73ffe1;margin-bottom:6px">Stake Confirmed · Next Step</div>
+    <h3 style="margin:0 0 10px;font-size:20px;color:#fff">Mint Your Civic Stakeholder NFT</h3>
+    <p id="civic-nft-prompt-info" style="margin:0 0 18px;font-size:13.5px;line-height:1.55;color:#cde4e8"></p>
+    <div style="display:flex;gap:10px">
+      <button type="button" onclick="document.getElementById('civic-nft-prompt-modal').style.display='none';const el=document.getElementById('civic-rwa-vaults');if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.style.outline='2px solid #4deac8';el.style.borderRadius='14px';setTimeout(()=>el.style.outline='',3000);}" style="flex:1;padding:10px 14px;border-radius:10px;border:0;background:linear-gradient(135deg,#2dd4bf,#38bdf8);color:#03111c;font-weight:700;cursor:pointer;font-size:13px">Go to RWA Vaults &amp; Mint NFT →</button>
+      <button type="button" onclick="document.getElementById('civic-nft-prompt-modal').style.display='none'" style="padding:10px 14px;border-radius:10px;border:1px solid rgba(77,234,200,.3);background:transparent;color:#cde4e8;cursor:pointer;font-size:13px">Later</button>
+    </div>
+  </div>
+</div>
 
 </body>
 </html>
