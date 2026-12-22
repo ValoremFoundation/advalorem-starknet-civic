@@ -138,6 +138,11 @@ TOOLS = [
         "inputSchema": {"type": "object", "properties": {}}
     },
     {
+        "name": "get_track_b_corporate_ubi_brief",
+        "description": "Return the Track B Corporate Equity / RWA -> Liquidity Pool -> avCIVIC Stakeholder NFT -> Perpetual Citizen UBI brief for business outreach and AgentNet automations.",
+        "inputSchema": {"type": "object", "properties": {}}
+    },
+    {
         "name": "get_faq",
         "description": "Return plain-English FAQs for /ops/, /agents/, /civic/, or all pages.",
         "inputSchema": {
@@ -209,6 +214,15 @@ def call_tool(name, args):
         return http_json(LEDGER_URL)
     if name == "get_civic_vaults":
         return CIVIC_VAULTS
+    if name == "get_track_b_corporate_ubi_brief":
+        return {
+            "program": "AdValorem Hero Civic Stack — Track B (Corporate Equity / RWA Citizen UBI)",
+            "model": "Convert corporate equity or RWA reserves into a time-locked Starknet liquidity pool -> mint 1-to-1 portable ERC-721 avCIVIC Stakeholder NFTs -> stream 98% of recurring yield as perpetual Citizen UBI, scholarships, or local tax offsets without selling principal.",
+            "live_v3_contract": "0x06aaa81537184221df25fa0a47a048e3d3c85adbea3346642179e7e8b7f12bb5",
+            "economics": {"user_yield_pct": 98.0, "protocol_fee_pct": 2.0, "erc2981_royalty_pct": 2.0, "cliff_protection": "30-180d IPO cliff + 15-25% epoch cap"},
+            "live_urls": {"civic": "https://starknet.advalorem.io/civic/", "ops": "https://starknet.advalorem.io/ops/", "agents": "https://starknet.advalorem.io/agents/", "github": "https://github.com/ValoremFoundation/advalorem-starknet-civic"},
+            "onboarding_contact": "info@advalorem.io"
+        }
     if name == "get_faq":
         page = (args or {}).get("page", "all")
         return FAQS if page == "all" else {page: FAQS.get(page, [])}
@@ -223,7 +237,7 @@ for line in sys.stdin:
     method = req.get("method")
     try:
         if method == "initialize":
-            res = {"protocolVersion": "2024-11-05", "capabilities": {"tools": {}}, "serverInfo": {"name": "advalorem-starknet-mcp", "version": "2.0.0"}}
+            res = {"protocolVersion": "2024-11-05", "capabilities": {"tools": {}}, "serverInfo": {"name": "advalorem-starknet-mcp", "version": "2.1.0"}}
         elif method == "tools/list":
             res = {"tools": TOOLS}
         elif method == "tools/call":
