@@ -280,6 +280,18 @@ footer{margin-top:44px;padding-top:20px;border-top:1px solid rgba(77,234,200,.15
 
     <!-- AdValorem RWA Wrapper Cards -->
     <div class="grid" id="civic-rwa-vaults">
+      <div class="box" style="border-color:rgba(77,234,200,.75);box-shadow:0 0 18px rgba(77,234,200,.14)">
+        <span class="kicker" style="color:#73ffe1">MAINNET LIVE · MINT WITH STRK</span>
+        <h3>avSTRK (Civic STRK Vault)</h3>
+        <div class="num">~5.88% Net APR</div>
+        <div class="sub">180d Cliff · 2.00% Fee · Auto-Mints NFT</div>
+        <p style="margin-top:6px">Deposit STRK directly into AdValorem's live Mainnet STRK Civic Vault to mint your Stakeholder NFT now. <a href="https://voyager.online/contract/0x0000103066c722681928a9202945328bce8ebe69e52dab7fb33235788e7b3859" target="_blank" rel="noopener" style="color:#73ffe1">Voyager ↗</a></p>
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <input id="amt-avSTRK" type="number" min="0.1" step="1" value="1" style="width:92px;padding:8px 10px;border-radius:8px;border:1px solid rgba(77,234,200,.45);background:#04121f;color:#fff;font-size:13px" />
+          <button onclick="window.mintCivicVaultNft('avSTRK')" style="flex:1;padding:8px 12px;border-radius:8px;border:0;background:linear-gradient(135deg,#2dd4bf,#38bdf8);color:#03111c;font-weight:800;cursor:pointer;font-size:13px">Deposit STRK &amp; Mint NFT</button>
+        </div>
+        <div id="status-avSTRK" style="margin-top:6px;font-size:11.5px;color:#73ffe1"></div>
+      </div>
       <div class="box" style="border-color:rgba(77,234,200,.4)">
         <span class="kicker" style="color:#73ffe1">MAINNET v2 · ERC-721 + 2% ROYALTY</span>
         <h3>avUSTBL (Spiko US T-Bills)</h3>
@@ -807,6 +819,7 @@ document.addEventListener('click',e=>{
 
 <script>
 window.CIVIC_V2_VAULTS = {
+  avSTRK:       { vault: '0x0000103066c722681928a9202945328bce8ebe69e52dab7fb33235788e7b3859', asset: '0x04718f5a0fc34cc1af16a1cdee98ffb20c31f5cd61d6ab07201858f4287c938d', decimals: 18, poolId: 1, sym: 'STRK' },
   avUSTBL:      { vault: '0x02b598ce324fe41535bd42b35d8d7b7a0cba1159fb86c59033569bf22e3ae9ad', asset: '0x020ff2f6021ada9edbceaf31b96f9f67b746662a6e6b2bc9d30c0d3e290a71f6', decimals: 6, poolId: 1, sym: 'USTBL' },
   avRealEstate: { vault: '0x0317e750d7d9af019b4e95e51ae0430ef250c0bb5e5bf31c9870d0ce436dc4ad', asset: '0x053c91253bc9682c04929ca02ed00b3e423f6710d2ee7e0d5ebb06f3ecf368a8', decimals: 6, poolId: 2, sym: 'USDC' },
   avCarbon:     { vault: '0x0634ad87ebb91780c9528afaf94ad5c12f4080bf070739a6ea565f93d80d3a97', asset: '0x053c91253bc9682c04929ca02ed00b3e423f6710d2ee7e0d5ebb06f3ecf368a8', decimals: 6, poolId: 3, sym: 'USDC' }
@@ -816,6 +829,11 @@ window.mintCivicVaultNft = async function(key) {
   const st = document.getElementById('status-' + key);
   const val = parseFloat(document.getElementById('amt-' + key)?.value || '0');
   if (!cfg || !val || val <= 0) { if (st) st.textContent = 'Enter a valid amount.'; return; }
+  const bals = window.__civicBals || {};
+  if ((cfg.sym === 'USDC' || cfg.sym === 'STRK') && typeof bals[cfg.sym] === 'number' && bals[cfg.sym] < val) {
+    if (st) st.innerHTML = 'Insufficient <strong>' + cfg.sym + '</strong> balance (' + bals[cfg.sym].toFixed(2) + ' ' + cfg.sym + '). Use <strong>avSTRK</strong> to mint with STRK, or fund ' + cfg.sym + ' first.';
+    return;
+  }
   const w = window.__civicWallet || window.starknet_argentX || window.starknet_braavos || window.starknet;
   if (!w) { if (st) st.textContent = 'Connect Ready X, Braavos, or Bramble first (top right).'; return; }
   try {
