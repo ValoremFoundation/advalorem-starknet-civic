@@ -839,7 +839,7 @@ window.mintCivicVaultNft = async function(key) {
   if (!w) { if (st) st.textContent = 'Connect Ready X, Braavos, or Bramble first (top right).'; return; }
   try {
     if (w.enable) await w.enable({ starknetVersion: 'v5' }).catch(() => {});
-    const raw = BigInt(Math.round(val * Math.pow(10, cfg.decimals)));
+    const raw = BigInt(Math.round(val * 1e6)) * (10n ** BigInt(cfg.decimals - 6));
     const low = '0x' + (raw & ((1n << 128n) - 1n)).toString(16);
     const high = '0x' + (raw >> 128n).toString(16);
     let calls = [];
@@ -889,9 +889,11 @@ window.mintCivicVaultNft = async function(key) {
     } else {
       throw new Error('Wallet does not support execute');
     }
+    const btn = document.getElementById('btn-' + key);
+    if (btn) { btn.disabled = true; btn.style.opacity = '0.5'; btn.style.cursor = 'default'; btn.textContent = 'NFT Minted ✓ (1 per deposit)'; }
     if (st) st.innerHTML = txHash
-      ? 'NFT Mint Submitted: <a href="https://voyager.online/tx/' + txHash + '" target="_blank" rel="noopener" style="color:#73ffe1">' + txHash.slice(0,12) + '… ↗</a>'
-      : 'Submitted!';
+      ? 'NFT Minted (1-to-1 with deposit): <a href="https://voyager.online/tx/' + txHash + '" target="_blank" rel="noopener" style="color:#73ffe1">' + txHash.slice(0,12) + '… ↗</a>'
+      : 'NFT Minted ✓';
   } catch (e) {
     if (st) st.textContent = 'Tx cancelled or failed: ' + (e?.message || e);
   }
