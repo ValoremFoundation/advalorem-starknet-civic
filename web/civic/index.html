@@ -297,7 +297,7 @@ footer{margin-top:44px;padding-top:20px;border-top:1px solid rgba(77,234,200,.15
         <h3>avUSTBL (Spiko US T-Bills)</h3>
         <div class="num">~4.41% Net APR</div>
         <div class="sub">30d Cliff · 25% Epoch Cap · 2.00% Fee</div>
-        <p style="margin-top:6px">Deposit USTBL to auto-mint a portable Stakeholder NFT. <a href="https://voyager.online/contract/0x02b598ce324fe41535bd42b35d8d7b7a0cba1159fb86c59033569bf22e3ae9ad" target="_blank" rel="noopener" style="color:#73ffe1">Voyager ↗</a></p>
+        <p style="margin-top:6px">Deposit USTBL to auto-mint a portable Stakeholder NFT. <a href="https://voyager.online/contract/0x02b598ce324fe41535bd42b35d8d7b7a0cba1159fb86c59033569bf22e3ae9ad" target="_blank" rel="noopener" style="color:#73ffe1">Voyager ↗</a> · <a href="https://www.spiko.io" target="_blank" rel="noopener" style="color:#f0c475;font-weight:700">Complete Spiko KYC ↗</a></p>
         <div style="display:flex;gap:8px;margin-top:10px">
           <input id="amt-avUSTBL" type="number" min="0.01" step="0.1" value="1" style="width:92px;padding:8px 10px;border-radius:8px;border:1px solid rgba(77,234,200,.35);background:#04121f;color:#fff;font-size:13px" />
           <button id="btn-avUSTBL" disabled onclick="window.mintCivicVaultNft('avUSTBL')" style="flex:1;padding:8px 12px;border-radius:8px;border:0;background:linear-gradient(135deg,#2dd4bf,#38bdf8);color:#03111c;font-weight:700;cursor:pointer;font-size:13px">Deposit &amp; Mint NFT</button>
@@ -309,7 +309,7 @@ footer{margin-top:44px;padding-top:20px;border-top:1px solid rgba(77,234,200,.15
         <h3>avRealEstate (Property Vault)</h3>
         <div class="num">~6.86% Est. Net</div>
         <div class="sub">90d Cliff · 20% Epoch Cap · 2.00% Fee</div>
-        <p style="margin-top:6px">Deposit USDC to auto-mint a portable Property Yield NFT. <a href="https://voyager.online/contract/0x0317e750d7d9af019b4e95e51ae0430ef250c0bb5e5bf31c9870d0ce436dc4ad" target="_blank" rel="noopener" style="color:#b7aeff">Voyager ↗</a></p>
+        <p style="margin-top:6px">Deposit STRK (Pool #2) to auto-mint a portable Property Yield NFT. <a href="https://voyager.online/contract/0x0317e750d7d9af019b4e95e51ae0430ef250c0bb5e5bf31c9870d0ce436dc4ad" target="_blank" rel="noopener" style="color:#b7aeff">Voyager ↗</a></p>
         <div style="display:flex;gap:8px;margin-top:10px">
           <input id="amt-avRealEstate" type="number" min="1" step="1" value="10" style="width:92px;padding:8px 10px;border-radius:8px;border:1px solid rgba(139,124,255,.45);background:#04121f;color:#fff;font-size:13px" />
           <button id="btn-avRealEstate" disabled onclick="window.mintCivicVaultNft('avRealEstate')" style="flex:1;padding:8px 12px;border-radius:8px;border:0;background:linear-gradient(135deg,#a78bfa,#38bdf8);color:#03111c;font-weight:700;cursor:pointer;font-size:13px">Deposit &amp; Mint NFT</button>
@@ -321,7 +321,7 @@ footer{margin-top:44px;padding-top:20px;border-top:1px solid rgba(77,234,200,.15
         <h3>avCarbon (Green Corridor)</h3>
         <div class="num">~6.37% Est. Net</div>
         <div class="sub">180d Cliff · 15% Epoch Cap · 2.00% Fee</div>
-        <p style="margin-top:6px">Deposit USDC to auto-mint a portable Carbon Yield NFT. <a href="https://voyager.online/contract/0x0634ad87ebb91780c9528afaf94ad5c12f4080bf070739a6ea565f93d80d3a97" target="_blank" rel="noopener" style="color:#73ffe1">Voyager ↗</a></p>
+        <p style="margin-top:6px">Deposit STRK (Pool #3) to auto-mint a portable Carbon Yield NFT. <a href="https://voyager.online/contract/0x0634ad87ebb91780c9528afaf94ad5c12f4080bf070739a6ea565f93d80d3a97" target="_blank" rel="noopener" style="color:#73ffe1">Voyager ↗</a></p>
         <div style="display:flex;gap:8px;margin-top:10px">
           <input id="amt-avCarbon" type="number" min="1" step="1" value="10" style="width:92px;padding:8px 10px;border-radius:8px;border:1px solid rgba(77,234,200,.35);background:#04121f;color:#fff;font-size:13px" />
           <button id="btn-avCarbon" disabled onclick="window.mintCivicVaultNft('avCarbon')" style="flex:1;padding:8px 12px;border-radius:8px;border:0;background:linear-gradient(135deg,#2dd4bf,#34d399);color:#03111c;font-weight:700;cursor:pointer;font-size:13px">Deposit &amp; Mint NFT</button>
@@ -821,8 +821,8 @@ document.addEventListener('click',e=>{
 window.CIVIC_V2_VAULTS = {
   avSTRK:       { vault: '0x0000103066c722681928a9202945328bce8ebe69e52dab7fb33235788e7b3859', asset: '0x04718f5a0fc34cc1af16a1cdee98ffb20c31f5cd61d6ab07201858f4287c938d', decimals: 18, poolId: 1, sym: 'STRK' },
   avUSTBL:      { vault: '0x02b598ce324fe41535bd42b35d8d7b7a0cba1159fb86c59033569bf22e3ae9ad', asset: '0x020ff2f6021ada9edbceaf31b96f9f67b746662a6e6b2bc9d30c0d3e290a71f6', decimals: 6, poolId: 1, sym: 'USTBL' },
-  avRealEstate: { vault: '0x0317e750d7d9af019b4e95e51ae0430ef250c0bb5e5bf31c9870d0ce436dc4ad', asset: '0x053c91253bc9682c04929ca02ed00b3e423f6710d2ee7e0d5ebb06f3ecf368a8', decimals: 6, poolId: 2, sym: 'USDC' },
-  avCarbon:     { vault: '0x0634ad87ebb91780c9528afaf94ad5c12f4080bf070739a6ea565f93d80d3a97', asset: '0x053c91253bc9682c04929ca02ed00b3e423f6710d2ee7e0d5ebb06f3ecf368a8', decimals: 6, poolId: 3, sym: 'USDC' }
+  avRealEstate: { vault: '0x0000103066c722681928a9202945328bce8ebe69e52dab7fb33235788e7b3859', asset: '0x04718f5a0fc34cc1af16a1cdee98ffb20c31f5cd61d6ab07201858f4287c938d', decimals: 18, poolId: 2, sym: 'STRK' },
+  avCarbon:     { vault: '0x0000103066c722681928a9202945328bce8ebe69e52dab7fb33235788e7b3859', asset: '0x04718f5a0fc34cc1af16a1cdee98ffb20c31f5cd61d6ab07201858f4287c938d', decimals: 18, poolId: 3, sym: 'STRK' }
 };
 window.mintCivicVaultNft = async function(key) {
   const cfg = window.CIVIC_V2_VAULTS[key];
