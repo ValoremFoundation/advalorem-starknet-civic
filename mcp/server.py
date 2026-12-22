@@ -22,6 +22,9 @@ TOKENS = {
 
 CIVIC_VAULTS = {
     "v2_class_hash": "0x4a2fcdbae1e13a3b5f7446f3760b09a5444501618724a35ca23a2d0c9a80186",
+    "deposit_entrypoint": "deposit(pool_id: felt252, amount: u256) -> token_id: u256",
+    "nft_rule": "1 Stakeholder NFT minted 1-to-1 per deposit",
+    "strk_pools": {"avSTRK": 1, "avRealEstate": 2, "avCarbon": 3},
     "vaults": [
         {
             "name": "AdValoremCivicVault (STRK v1)",
