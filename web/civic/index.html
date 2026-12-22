@@ -72,6 +72,7 @@ footer{margin-top:44px;padding-top:20px;border-top:1px solid rgba(77,234,200,.15
 .soon-tag{display:inline-block;padding:3px 8px;border-radius:99px;background:rgba(240,196,117,.1);border:1px solid rgba(240,196,117,.35);color:#f0c475;font-family:var(--mono);font-size:10px;font-weight:600;margin-bottom:6px}
 
 </style>
+<style>@keyframes civicPulse{0%,100%{box-shadow:0 0 0 0 rgba(77,234,200,.7);transform:scale(1)}50%{box-shadow:0 0 18px 4px rgba(77,234,200,.55);transform:scale(1.015)}} .civic-nft-flash{animation:civicPulse 1.6s infinite;}</style>
 </head>
 <body>
 <header class="header">
@@ -492,6 +493,7 @@ function render(key){
         <button type="button" class="sec" id="loh-unstake-btn" style="flex:1;font-size:11.5px;padding:7px 8px">Unstake (Exit Intent)</button>
       </div>
       <div id="loh-tx-status" style="width:100%;font-family:var(--mono);font-size:11px;color:#9de2ea"></div>
+      <button type="button" id="loh-open-nft-modal-btn" class="civic-nft-flash" onclick="window.openCivicNftModal()" style="display:none;width:100%;margin-top:6px;padding:9px 12px;border-radius:10px;border:0;background:linear-gradient(135deg,#2dd4bf,#a78bfa);color:#03111c;font-weight:800;font-size:12px;cursor:pointer">Mint Your Civic Stakeholder NFT →</button>
       <a class="sec" href="https://mail.google.com/mail/?view=cm&fs=1&to=info@advalorem.io&su=Love%20of%20Humanity%20%E2%80%94%20Track%20B%20Corporate%20RWA%20%2F%20Stock%20Pool%20Onboarding&body=Hello%20Love%20of%20Humanity%20%2F%20AdValorem%20Team%2C%0A%0AWe%20are%20interested%20in%20funding%20a%20Track%20B%20Corporate%20Stock%20%2F%20RWA%20Civic%20Pool.%0A%0AOrganization%3A%20%0AEstimated%20Contribution%3A%20%0AContact%20Name%3A%20" target="_blank" rel="noopener" style="display:inline-flex;justify-content:center;align-items:center;width:100%;padding:8px 12px;border-radius:10px;border:1px solid rgba(77,234,200,.35);background:rgba(4,18,29,.9);color:#73ffe1;font-size:12px;font-weight:700;text-decoration:none">Onboard Track B (Corp Stock / RWA) ↗</a>
     </div>
   </div>`;
@@ -538,7 +540,7 @@ function render(key){
         const bNew=document.getElementById('loh-fund-btn'), bAdd=document.getElementById('loh-add-btn');
         if(bNew && bAdd){
           if(stkd > 0){
-            bAdd.className=''; bAdd.style.opacity='1'; bAdd.style.boxShadow='0 0 14px rgba(45,212,191,.55)'; bAdd.textContent='Add to Pool (Active ✓)';
+            bAdd.className=''; bAdd.style.opacity='1'; bAdd.style.boxShadow='0 0 14px rgba(45,212,191,.55)'; bAdd.textContent='Add to Pool (Active ✓)'; const nftBtn=document.getElementById('loh-open-nft-modal-btn'); if(nftBtn) nftBtn.style.display='block';
             bNew.className='sec'; bNew.style.opacity='0.45'; bNew.style.boxShadow='none'; bNew.textContent='Contribute (Only if New)';
           } else {
             bNew.className=''; bNew.style.opacity='1'; bNew.style.boxShadow='0 0 14px rgba(45,212,191,.55)'; bNew.textContent='Contribute (New ✓)';
@@ -621,15 +623,9 @@ function render(key){
         setMsg('Approve 1-click '+raw+' USDC → STRK auto-stake in your wallet…',false);
       }
       const tx=await w.account.execute(calls);
-      setTimeout(()=>{
-        const m=document.getElementById('civic-nft-prompt-modal');
-        if(m){
-          const txh=tx?.transaction_hash||'';
-          const info=document.getElementById('civic-nft-prompt-info');
-          if(info) info.innerHTML='Your <strong>'+raw+' '+tok+'</strong> stake is submitted'+(txh?' (<a href="https://voyager.online/tx/'+txh+'" target="_blank" rel="noopener" style="color:#73ffe1">Voyager ↗</a>)':'')+'. Mint a portable ERC-721 Stakeholder NFT in our live Mainnet v2 RWA vaults below?';
-          m.style.display='flex';
-        }
-      }, 400);
+      const nftBtn2=document.getElementById('loh-open-nft-modal-btn');
+      if(nftBtn2) nftBtn2.style.display='block';
+      window.openCivicNftModal(tx?.transaction_hash||'', raw, tok);
       const h=tx?.transaction_hash||tx;
       if(tok==='STRK')sessionStrk+=Number(raw)||0; else sessionUsdc+=Number(raw)||0;
       const ct=document.getElementById('loh-contrib-tot');
@@ -866,5 +862,17 @@ window.mintCivicVaultNft = async function(key) {
   </div>
 </div>
 
+<script>
+window.openCivicNftModal = function(txh, raw, tok) {
+  const m = document.getElementById('civic-nft-prompt-modal');
+  const info = document.getElementById('civic-nft-prompt-info');
+  if (info) {
+    info.innerHTML = raw
+      ? 'Your <strong>' + raw + ' ' + tok + '</strong> stake is submitted' + (txh ? ' (<a href="https://voyager.online/tx/' + txh + '" target="_blank" rel="noopener" style="color:#73ffe1">Voyager ↗</a>)' : '') + '. Mint a portable ERC-721 Stakeholder NFT in our live Mainnet v2 RWA vaults below?'
+      : 'Your wallet has an active stake in the Love of Humanity Civic Pool. Mint a portable ERC-721 Stakeholder NFT (with 2% ERC-2981 royalties) in our live Mainnet v2 RWA vaults below.';
+  }
+  if (m) m.style.display = 'flex';
+};
+</script>
 </body>
 </html>
