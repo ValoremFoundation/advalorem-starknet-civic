@@ -843,7 +843,7 @@ window.mintCivicVaultNft = async function(key) {
     const high = '0x' + (raw >> 128n).toString(16);
     const calls = [
       { contractAddress: cfg.asset, entrypoint: 'approve', calldata: [cfg.vault, low, high] },
-      { contractAddress: cfg.vault, entrypoint: 'deposit', calldata: [low, high, '0x' + cfg.poolId.toString(16)] }
+      { contractAddress: cfg.vault, entrypoint: 'deposit', calldata: ['0x' + cfg.poolId.toString(16), low, high] }
     ];
     if (st) st.textContent = 'Confirm approve + deposit (auto-mints NFT) in wallet...';
     let txHash = '';
