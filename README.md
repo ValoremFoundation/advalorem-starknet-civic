@@ -35,3 +35,13 @@
 python3 mcp/server.py
 ```
 Add `mcp/claude_desktop_config.json` to your Claude Desktop or MCP-compatible client to give AI agents direct read & quote access to AdValorem's Starknet Mainnet stack.
+
+
+### Mainnet v2 RWA Vaults (`ERC-721 + ERC-2981 2% Royalties + Soulbound`)
+
+| Vault | Underlying Asset | Cliff / Epoch Cap | Mainnet Contract Address |
+| :--- | :--- | :--- | :--- |
+| **v2 Class Hash** | Cairo 2.18 | ERC-721 + ERC-2981 | [`0x4a2fcdbae1e13a3b5f7446f3760b09a5444501618724a35ca23a2d0c9a80186`](https://voyager.online/class/0x04a2fcdbae1e13a3b5f7446f3760b09a5444501618724a35ca23a2d0c9a80186) |
+| **`avUSTBL`** | Spiko US T-Bills (`USTBL`) | 30d cliff · 25% cap | [`0x02b598ce324fe41535bd42b35d8d7b7a0cba1159fb86c59033569bf22e3ae9ad`](https://voyager.online/contract/0x02b598ce324fe41535bd42b35d8d7b7a0cba1159fb86c59033569bf22e3ae9ad) |
+| **`avRealEstate`** | Mainnet `USDC` | 90d cliff · 20% cap | [`0x0317e750d7d9af019b4e95e51ae0430ef250c0bb5e5bf31c9870d0ce436dc4ad`](https://voyager.online/contract/0x0317e750d7d9af019b4e95e51ae0430ef250c0bb5e5bf31c9870d0ce436dc4ad) |
+| **`avCarbon`** | Mainnet `USDC` | 180d cliff · 15% cap | [`0x0634ad87ebb91780c9528afaf94ad5c12f4080bf070739a6ea565f93d80d3a97`](https://voyager.online/contract/0x0634ad87ebb91780c9528afaf94ad5c12f4080bf070739a6ea565f93d80d3a97) |
