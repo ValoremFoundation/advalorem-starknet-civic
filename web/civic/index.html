@@ -535,6 +535,20 @@ function render(key){
         const stkd=Number(BigInt(pj.result[1]))/1e18, uncl=Number(BigInt(pj.result[2]))/1e18;
         const box=document.getElementById('loh-contrib-tot');
         if(box)box.innerHTML=stkd.toLocaleString(undefined,{maximumFractionDigits:2})+' STRK staked · <span id="loh-yield-val">'+uncl.toFixed(4)+' STRK</span> yield';
+        const bNew=document.getElementById('loh-fund-btn'), bAdd=document.getElementById('loh-add-btn');
+        if(bNew && bAdd){
+          if(stkd > 0){
+            bAdd.className=''; bAdd.style.opacity='1'; bAdd.style.boxShadow='0 0 14px rgba(45,212,191,.55)'; bAdd.textContent='Add to Pool (Active ✓)';
+            bNew.className='sec'; bNew.style.opacity='0.45'; bNew.style.boxShadow='none'; bNew.textContent='Contribute (Only if New)';
+          } else {
+            bNew.className=''; bNew.style.opacity='1'; bNew.style.boxShadow='0 0 14px rgba(45,212,191,.55)'; bNew.textContent='Contribute (New ✓)';
+            bAdd.className='sec'; bAdd.style.opacity='0.45'; bAdd.style.boxShadow='none'; bAdd.textContent='Add to Pool';
+          }
+        }
+        const tokSel=document.getElementById('loh-token');
+        if(tokSel && parts.length && !parts.some(x=>x.includes('USDC')) && parts.some(x=>x.includes('STRK'))){
+          tokSel.value='STRK';
+        }
       }
     }catch(_){}
   };
