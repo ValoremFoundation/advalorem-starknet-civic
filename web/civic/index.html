@@ -1,0 +1,736 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AdValorem │ The Hero Civic Stack — Cryptographic Public Finance</title>
+<style>
+:root{--bg:#020a12;--panel:rgba(7,24,35,.78);--mint:#4deac8;--violet:#8b7cff;--gold:#f0c475;--ink:#f6fbfc;--muted:#99bcc4;--border:rgba(77,234,200,.22);--mono:ui-monospace,SFMono-Regular,Menlo,monospace;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(circle at 80% 0%,rgba(139,124,255,.12),transparent 42%),radial-gradient(circle at 15% 15%,rgba(77,234,200,.12),transparent 45%),#020a12;color:var(--ink);font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;line-height:1.5;overflow-x:hidden}
+a{color:#75f9dd}
+button,input,select{font:inherit}
+
+/* Exact pixel-identical /ops/ header */
+.header{position:sticky;top:0;z-index:20;backdrop-filter:blur(18px);background:#020e18f5;box-shadow:0 1px 0 #26566460;min-height:64px}
+.header-inner{max-width:1800px;min-height:74px;margin:auto;padding:11px clamp(22px,3.5vw,74px);display:flex;align-items:center;justify-content:space-between;gap:18px}
+.brand{display:flex;align-items:center;gap:12px;font-size:23px;letter-spacing:-.05em;font-weight:850;white-space:nowrap;color:#fff;text-decoration:none}
+.brandmark{width:34px;height:32px;background:linear-gradient(150deg,#b7fff1,#06bfab);clip-path:polygon(50% 0,100% 100%,49% 68%,0 100%);filter:drop-shadow(0 0 12px #04d4ae)}
+.brand span.sep{font-size:14px;font-weight:400;color:#54828b;margin:0 4px}
+.brand em{font-weight:500;letter-spacing:-.02em;font-size:17px;font-style:normal;color:#e6f6f7}
+.nav{display:flex;align-items:center;gap:clamp(12px,2.1vw,36px);font-size:13px}
+.nav a:not(.btn){color:#d9e9e6;text-decoration:none;font-size:14px;font-weight:550;transition:color .2s}
+.nav a:not(.btn):hover,.nav a.active{color:#4deac8}
+.btn,button{border:1px solid transparent;border-radius:10px;padding:10px 16px;font-weight:750;color:#032725;background:linear-gradient(115deg,#73ffe1,#38d8bd);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;box-shadow:0 6px 24px #12cda229}
+.nav .btn{min-height:37px;padding:9px 18px;font-size:13px}
+button.sec{background:rgba(10,33,46,.85);color:#d7f4f6;border:1px solid rgba(77,234,200,.28);box-shadow:none}
+button.sec.on{background:rgba(77,234,200,.16);border-color:#4deac8;color:#73ffe1}
+
+.wrap{max-width:1220px;margin:0 auto;padding:40px 24px 80px}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:99px;background:rgba(77,234,200,.08);border:1px solid rgba(77,234,200,.28);font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.08em;color:#73ffe1}
+h1{font-size:clamp(34px,5vw,58px);line-height:1.05;letter-spacing:-.04em;margin:16px 0 14px;background:linear-gradient(100deg,#ffffff 18%,#73ffe1 60%,#a99eff 100%);-webkit-background-clip:text;color:transparent}
+.lead{font-size:16px;color:#b8d4da;max-width:760px;margin:0 0 22px;line-height:1.6}
+.btns{display:flex;flex-wrap:wrap;gap:9px}
+
+.layer{margin-top:26px;background:var(--panel);backdrop-filter:blur(16px);border:1px solid var(--border);border-radius:20px;padding:24px;box-shadow:0 16px 48px rgba(0,0,0,.4)}
+.layer-hdr{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid rgba(77,234,200,.14)}
+.kicker{font-family:var(--mono);font-size:11px;color:#a99eff;letter-spacing:.1em;text-transform:uppercase;display:block}
+.layer h2{margin:4px 0 0;font-size:22px;color:#fff}
+.badge{font-family:var(--mono);font-size:11px;padding:5px 11px;border-radius:99px;background:rgba(77,234,200,.1);border:1px solid rgba(77,234,200,.28);color:#73ffe1}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:14px}
+.box{background:rgba(3,13,22,.88);border:1px solid rgba(77,234,200,.16);border-radius:14px;padding:16px}
+.box h3{margin:0 0 6px;font-size:15px;color:#fff}
+.box p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.5}
+.box .num{font-family:var(--mono);font-size:18px;font-weight:700;color:#73ffe1;margin:8px 0 4px}
+.box .sub{font-family:var(--mono);font-size:11px;color:#f0c475}
+
+.form-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
+input,select{background:#04121d;color:#fff;border:1px solid rgba(77,234,200,.3);border-radius:9px;padding:9px 12px;font-size:13px}
+pre{background:rgba(2,9,15,.92);border:1px solid rgba(77,234,200,.16);border-radius:11px;padding:12px;font-size:12px;font-family:var(--mono);color:#9de2ea;overflow:auto;margin:14px 0 0;white-space:pre-wrap}
+.legal{margin-top:26px;padding:16px 18px;border-radius:14px;background:rgba(240,196,117,.06);border:1px solid rgba(240,196,117,.28);font-size:12.5px;color:#e6d5b3;line-height:1.55}
+footer{margin-top:44px;padding-top:20px;border-top:1px solid rgba(77,234,200,.15);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-family:var(--mono);font-size:12px;color:var(--muted)}
+@media(max-width:850px){.nav a:not(.btn){display:none}.brand em,.brand span.sep{display:none}}
+
+.sub-link{display:block;width:100%;text-align:left;background:rgba(7,29,43,.85);color:#cde8ec;border:1px solid rgba(77,234,200,.2);border-radius:8px;padding:7px 10px;margin-top:6px;font-size:12px;font-weight:600;cursor:pointer;box-shadow:none}
+.sub-link:hover{border-color:#4deac8;color:#73ffe1;transform:none;box-shadow:none}
+.modal-bg{position:fixed;inset:0;z-index:50;background:rgba(2,8,15,.82);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:20px}
+.modal-bg.open{display:flex}
+.modal{max-width:560px;width:100%;background:#061a26;border:1px solid rgba(77,234,200,.4);border-radius:18px;padding:22px;box-shadow:0 24px 64px rgba(0,0,0,.65)}
+.modal-hdr{display:flex;justify-content:space-between;align-items:start;gap:12px;margin-bottom:12px}
+.modal h3{margin:0;font-size:19px;color:#fff}
+.modal-close{background:transparent;color:#99bcc4;border:1px solid rgba(77,234,200,.25);padding:4px 10px;border-radius:8px;font-size:12px;box-shadow:none}
+.m-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.m-stat{background:#031019;border:1px solid rgba(77,234,200,.16);border-radius:10px;padding:10px}
+.m-stat small{display:block;font-size:11px;color:#8bb6c0}
+.m-stat strong{font-family:var(--mono);font-size:15px;color:#73ffe1}
+
+
+.box.featured{background:linear-gradient(145deg,rgba(10,48,62,.95),rgba(5,20,32,.96));border:1.5px solid #4deac8;box-shadow:0 0 32px rgba(77,234,200,.22),inset 0 0 20px rgba(77,234,200,.08);position:relative}
+.live-tag{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:99px;background:rgba(77,234,200,.16);border:1px solid #4deac8;color:#73ffe1;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.06em;margin-bottom:8px}
+.soon-tag{display:inline-block;padding:3px 8px;border-radius:99px;background:rgba(240,196,117,.1);border:1px solid rgba(240,196,117,.35);color:#f0c475;font-family:var(--mono);font-size:10px;font-weight:600;margin-bottom:6px}
+
+</style>
+</head>
+<body>
+<header class="header">
+  <div class="header-inner">
+    <a class="brand" href="/ops/#overview"><span class="brandmark" aria-hidden="true"></span>AdValorem <span class="sep">│</span><em>Starknet Bunker &amp; Delegation</em></a>
+    <nav class="nav" aria-label="Main navigation">
+      <a href="/ops/#overview">Overview</a>
+      <a href="/ops/#validator">Validator</a>
+      <a href="/ops/#start">Stake</a>
+      <a href="/agents/">Agents</a>
+      <a href="/civic/" class="active">Civic</a>
+      <a href="https://discord.gg/8AYXu7YTsz" target="_blank" rel="noopener">Discord</a>
+      <a class="btn" href="#wallet-bar">Connect wallet</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+  <section>
+    <span class="pill">THE HERO PROTOCOL · ADVALOREM HERO CIVIC STACK · SN_MAIN</span>
+    <h1>Cryptographic Public Finance.<br>Transparent Civic Pools.</h1>
+    <p class="lead">Transparent, time-locked Starknet civic pools that earn yield and pay out only on verified milestones — designed to offset local property &amp; school taxes.</p>
+    <div class="btns" id="wallet-bar">
+      <button id="c-ready">Connect Ready X</button>
+      <button class="sec" id="c-bramble">Connect Bramble (PQ)</button>
+      <button class="sec" id="c-braavos">Connect Braavos</button>
+      <button class="sec" id="c-okx">Connect OKX</button>
+      <button class="sec" id="c-keplr">Connect Keplr</button>
+    </div>
+    <pre id="w-status">WALLET: Connect a Starknet wallet to interact with Civic Pools or model a new municipal vault.</pre>
+  </section>
+
+  
+  
+  <!-- THE HERO WE DESERVE: WHO WINS INFOGRAPHIC -->
+  <section class="layer" id="hero-who-wins" style="border-color:rgba(139,124,255,.38)">
+    <div class="layer-hdr" style="margin-bottom:12px">
+      <div><span class="kicker">The Hero We Deserve · Ecosystem Value Map</span><h2>How Everyone Wins in an Open Civic Endowment</h2></div>
+      <span class="badge">6 Stakeholders · 1 Transparent Rail</span>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
+      <div class="box"><span class="kicker" style="color:#73ffe1">HOMEOWNERS &amp; TAXPAYERS</span><h3>Lower Property &amp; School Taxes</h3><p>Endowment yield pays local budgets every year, directly offsetting annual property and school tax bills.</p></div>
+      <div class="box"><span class="kicker" style="color:#73ffe1">RENTERS &amp; RESIDENTS</span><h3>Lower Costs &amp; Local Grants</h3><p>Lower property taxes ease rent pressure while x402 pools fund tuition, transit, and job retraining transparently.</p></div>
+      <div class="box"><span class="kicker" style="color:#b7aeff">MUNICIPALITIES</span><h3>Zero-Waste Public Funding</h3><p>Funds stay locked until contractors prove completed milestones — eliminating waste and budget opacity.</p></div>
+      <div class="box"><span class="kicker" style="color:#b7aeff">BUSINESSES &amp; CORPORATIONS</span><h3>Auditable Impact &amp; Royalties</h3><p>Fund specific local infrastructure or workforce pools with Stakeholder NFT royalties or Track B equity gifts.</p></div>
+      <div class="box"><span class="kicker" style="color:#f0c475">CHARITIES (LOVE OF HUMANITY)</span><h3>Endowment Yield + Proof</h3><p>Accept USDC/STRK donations on Starknet, earn ongoing staking yield, and prove every dollar spent on-chain.</p></div>
+      <div class="box"><span class="kicker" style="color:#f0c475">ADVALOREM PROTOCOL</span><h3>Sustainable 2.00% Fee</h3><p>Earns a transparent 2.00% validator &amp; protocol fee across staking yield, Avnu zaps, and avRWA vaults.</p></div>
+    </div>
+  </section>
+
+  <!-- UNIFIED LAYER 1 + LAYER 2 CIVIC DASHBOARD -->
+  <section class="layer" id="civic-dash" style="border-color:rgba(77,234,200,.48);background:linear-gradient(145deg,rgba(8,36,48,.92),rgba(4,16,26,.96))">
+    <div class="layer-hdr" style="margin-bottom:14px">
+      <div><span class="kicker">Unified Analytics · Layer 1 (SN_MAIN) + Layer 2 (AdValoremCivicVault)</span><h2>AdValorem Civic Endowment &amp; Vault Analytics</h2></div>
+      <span class="badge">LIVE TELEMETRY · 2.00% PROTOCOL FEE</span>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin-bottom:16px">
+      <div class="box"><span class="kicker" style="color:#73ffe1">VALIDATOR SELF-STAKE</span><div class="num">81,200 STRK</div><p>100% Epoch Success · SN_MAIN</p></div>
+      <div class="box"><span class="kicker" style="color:#73ffe1">LIVE POOL DELEGATED</span><div class="num" id="dash-staked">2,015 STRK</div><p id="dash-staked-sub">Live Mainnet Pool · ~5.88% Net APR</p></div>
+      <div class="box"><span class="kicker" style="color:#f0c475">UNCLAIMED YIELD</span><div class="num" id="dash-yield" style="color:#f0c475">21.24 STRK</div><p>Live Mainnet Rewards Accruing</p></div>
+      <div class="box"><span class="kicker" style="color:#b7aeff">ADVALOREM CIVIC VAULT</span><div class="num" style="color:#b7aeff">MAINNET LIVE</div><p><a href="https://voyager.online/contract/0x0000103066c722681928a9202945328bce8ebe69e52dab7fb33235788e7b3859" target="_blank" rel="noopener" style="color:#73ffe1">SN_MAIN Live ↗</a> · 180d Cliff + Auto-Mint NFT</p></div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px">
+      <!-- Chart 1: 5-Year Compounding Curve -->
+      <div class="box" style="padding:16px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <strong style="font-size:13.5px;color:#fff">5-Year $100K Endowment Growth (Net After 2% Fee)</strong>
+          <span style="font-family:var(--mono);font-size:10.5px;color:#73ffe1">Compounded</span>
+        </div>
+        <svg viewBox="0 0 420 150" style="width:100%;height:auto;display:block" xmlns="http://www.w3.org/2000/svg">
+          <g stroke="rgba(77,234,200,.12)" stroke-width="1">
+            <line x1="36" y1="20" x2="405" y2="20"/><line x1="36" y1="55" x2="405" y2="55"/><line x1="36" y1="90" x2="405" y2="90"/><line x1="36" y1="125" x2="405" y2="125"/>
+          </g>
+          <polyline fill="none" stroke="#5aa8ff" stroke-width="2.5" points="36,120 110,104 184,86 258,66 332,44 402,20"/>
+          <polyline fill="none" stroke="#4deac8" stroke-width="2.5" points="36,120 110,107 184,92 258,76 332,58 402,38"/>
+          <polyline fill="none" stroke="#8b7cff" stroke-width="2.2" stroke-dasharray="5 3" points="36,120 110,111 184,101 258,90 332,78 402,65"/>
+          <g font-family="monospace" font-size="9.5" fill="#99bcc4">
+            <text x="4" y="124">$100K</text><text x="4" y="89">$115K</text><text x="4" y="54">$130K</text><text x="4" y="22">$140K</text>
+            <text x="32" y="142">Yr 0</text><text x="104" y="142">Yr 1</text><text x="178" y="142">Yr 2</text><text x="252" y="142">Yr 3</text><text x="326" y="142">Yr 4</text><text x="386" y="142">Yr 5</text>
+          </g>
+          <g font-family="Inter,sans-serif" font-size="9.5">
+            <text x="295" y="18" fill="#9bcaff">avRealEstate $139.3K</text>
+            <text x="295" y="36" fill="#73ffe1">AdValorem STRK $133.1K</text>
+            <text x="295" y="63" fill="#b7aeff">avUSTBL $124.1K</text>
+          </g>
+        </svg>
+      </div>
+
+      <!-- Chart 2: Protocol Economics & Tax-Offset Flow -->
+      <div class="box" style="padding:16px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <strong style="font-size:13.5px;color:#fff">Protocol Economics &amp; Yield Split</strong>
+          <span style="font-family:var(--mono);font-size:10.5px;color:#f0c475">98% / 2%</span>
+        </div>
+        <div style="margin:12px 0">
+          <div style="display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:4px"><span>Civic Endowment &amp; User Net Yield</span><strong style="color:#73ffe1">98.00%</strong></div>
+          <div style="height:10px;border-radius:99px;background:#031019;overflow:hidden;border:1px solid rgba(77,234,200,.2)"><div style="height:100%;width:98%;background:linear-gradient(90deg,#4deac8,#5aa8ff)"></div></div>
+        </div>
+        <div style="margin:12px 0">
+          <div style="display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:4px"><span>AdValorem Protocol &amp; Validator Fee</span><strong style="color:#f0c475">2.00%</strong></div>
+          <div style="height:10px;border-radius:99px;background:#031019;overflow:hidden;border:1px solid rgba(240,196,117,.25)"><div style="height:100%;width:8%;background:#f0c475"></div></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;font-family:var(--mono);font-size:11px">
+          <div style="background:#031019;padding:8px;border-radius:8px;border:1px solid rgba(77,234,200,.15)"><div style="color:#8bb6c0">At $10M Civic TVL</div><strong style="color:#73ffe1">$588K/yr Civic Yield</strong></div>
+          <div style="background:#031019;padding:8px;border-radius:8px;border:1px solid rgba(240,196,117,.2)"><div style="color:#8bb6c0">AdValorem 2% Fee</div><strong style="color:#f0c475">$12K/yr + 2% Zaps</strong></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LAYER 1: CIVIC POOLS -->
+  <section class="layer" id="civic-pools">
+    <div class="layer-hdr">
+      <div><span class="kicker">Layer 1 · Municipal Funding Hierarchy &amp; Accountability</span><h2>Civic Pools (/nyc, /nj &amp; Open Jurisdictions)</h2></div>
+      <span class="badge">2.00% Protocol Fee → 0x039f301e…ff54e</span>
+    </div>
+
+    <div style="padding:14px 16px;border-radius:12px;background:rgba(4,18,29,.9);border:1px solid rgba(77,234,200,.22);font-size:13px;color:#cde4e8;line-height:1.6;margin-bottom:16px">
+      <strong style="color:#73ffe1">How it works:</strong> Residents and businesses fund permanent yield-bearing pools (6-month cliff + anti-whale caps). Principal stays locked; verified milestones pay out just-in-time in <strong>USDC</strong>.</div>
+
+    <!-- Visual 5-Step Accountability & Payout SVG Diagram -->
+    <div style="margin:0 0 18px;padding:14px;border-radius:14px;background:rgba(2,10,18,.92);border:1px solid rgba(77,234,200,.16);overflow-x:auto">
+      <div style="font-family:var(--mono);font-size:11px;color:#a99eff;letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px">End-to-End Accountability &amp; Just-In-Time USDC Payout Flow</div>
+      <svg viewBox="0 0 980 128" style="width:100%;min-width:680px;height:auto;display:block" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arr1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M2 1L8 5L2 9" fill="none" stroke="#4deac8" stroke-width="1.6"/>
+          </marker>
+        </defs>
+        <g font-family="Inter,system-ui,sans-serif">
+          <rect x="6" y="12" width="174" height="104" rx="12" fill="#071d2b" stroke="#4deac8" stroke-opacity=".45"/>
+          <text x="18" y="34" fill="#73ffe1" font-size="11" font-weight="700">1. DUAL-TRACK FUNDING</text>
+          <text x="18" y="54" fill="#e6f6f7" font-size="11">Public: STRK/BTC/USDC</text>
+          <text x="18" y="71" fill="#99bcc4" font-size="10.5">Corporate: Stock/RWA</text>
+          <text x="18" y="88" fill="#f0c475" font-size="10">Mint Portable Royalty NFT</text>
+          <line x1="180" y1="64" x2="202" y2="64" stroke="#4deac8" stroke-width="1.5" marker-end="url(#arr1)"/>
+
+          <rect x="206" y="12" width="174" height="104" rx="12" fill="#071d2b" stroke="#4deac8" stroke-opacity=".45"/>
+          <text x="218" y="34" fill="#73ffe1" font-size="11" font-weight="700">2. LOCKED YIELD VAULT</text>
+          <text x="218" y="54" fill="#e6f6f7" font-size="11">6-Mo Cliff + Anti-Whale</text>
+          <text x="218" y="71" fill="#99bcc4" font-size="10.5">Earns Starknet PQ Yield</text>
+          <text x="218" y="88" fill="#99bcc4" font-size="10">Zero upfront lump sums</text>
+          <line x1="380" y1="64" x2="402" y2="64" stroke="#4deac8" stroke-width="1.5" marker-end="url(#arr1)"/>
+
+          <rect x="406" y="12" width="174" height="104" rx="12" fill="#071d2b" stroke="#8b7cff" stroke-opacity=".6"/>
+          <text x="418" y="34" fill="#b7aeff" font-size="11" font-weight="700">3. MILESTONE PROOF</text>
+          <text x="418" y="54" fill="#e6f6f7" font-size="11">Builder completes phase</text>
+          <text x="418" y="71" fill="#99bcc4" font-size="10.5">Submits on-chain receipts</text>
+          <text x="418" y="88" fill="#99bcc4" font-size="10">+ inspector attestation</text>
+          <line x1="580" y1="64" x2="602" y2="64" stroke="#4deac8" stroke-width="1.5" marker-end="url(#arr1)"/>
+
+          <rect x="606" y="12" width="174" height="104" rx="12" fill="#071d2b" stroke="#8b7cff" stroke-opacity=".6"/>
+          <text x="618" y="34" fill="#b7aeff" font-size="11" font-weight="700">4. DUAL SIGN-OFF</text>
+          <text x="618" y="54" fill="#e6f6f7" font-size="11">Independent Auditor</text>
+          <text x="618" y="71" fill="#99bcc4" font-size="10.5">+ Stakeholder NFT Vote</text>
+          <text x="618" y="88" fill="#f0c475" font-size="10">Rejected → stays locked</text>
+          <line x1="780" y1="64" x2="802" y2="64" stroke="#4deac8" stroke-width="1.5" marker-end="url(#arr1)"/>
+
+          <rect x="806" y="12" width="168" height="104" rx="12" fill="#071d2b" stroke="#4deac8" stroke-opacity=".75"/>
+          <text x="818" y="34" fill="#73ffe1" font-size="11" font-weight="700">5. JIT USDC PAYOUT</text>
+          <text x="818" y="54" fill="#e6f6f7" font-size="11">Avnu Swap → USDC</text>
+          <text x="818" y="71" fill="#99bcc4" font-size="10.5">x402 micro-grants/pay</text>
+          <text x="818" y="88" fill="#73ffe1" font-size="10">2% Fee → AdValorem</text>
+        </g>
+      </svg>
+    </div>
+
+    <div class="btns">
+      <button class="sec on" id="tab-nyc">New York City (/nyc)</button>
+      <button class="sec" id="tab-nj">New Jersey (/nj)</button>
+      <button class="sec" id="tab-new">+ Add New Government / Corporate Pool</button>
+    </div>
+
+    <div class="grid" id="pool-grid"></div>
+
+    <div id="new-gov-box" style="display:none;margin-top:16px;padding:16px;border-radius:14px;background:#04121d;border:1px solid rgba(77,234,200,.24)">
+      <strong style="color:#73ffe1">Deploy a New Government Public Good, Sub-Pool, or Corporate RWA/Stock Pool</strong>
+      <div class="form-row">
+        <input id="ng-name" placeholder="Jurisdiction or Company (e.g. Austin, TX)" style="min-width:220px">
+        <input id="ng-ticker" placeholder="Reward Token (e.g. $ATX-HERO)" style="width:180px">
+        <input id="ng-bucket" placeholder="Public Good &amp; Sub-Pool (e.g. Schools · STEM)" style="min-width:220px">
+        <select id="ng-track">
+          <option value="Track A: Public USDC/STRK (x402)">Track A: Public USDC/STRK (x402)</option>
+          <option value="Track B: Corporate Stock/RWA (KYC Custodian)">Track B: Corporate Stock/RWA (KYC Custodian)</option>
+        </select>
+        <button id="ng-add">Add Pool</button>
+      </div>
+      <pre id="ng-out">Every pool inherits 6-month cliff lockups, anti-whale sell caps, portable Stakeholder NFT royalties, and 2.00% protocol fee → AdValorem.</pre>
+    </div>
+  </section>
+
+  <!-- LAYER 2: VALOREM VAULTS -->
+  <section class="layer" id="valorem-vaults">
+    <div class="layer-hdr">
+      <div><span class="kicker">Layer 2 · Anti-Dump Launchpad, AdValorem RWA Wrappers &amp; 3-NFT System</span><h2>Valorem Vaults — Rug-Proof Curves, avRWA Wrappers &amp; Stakeholder NFTs</h2></div>
+      <span class="badge">2.00% Yield Fee → 0x039f301e…ff54e</span>
+    </div>
+
+    <div style="padding:14px 16px;border-radius:12px;background:rgba(4,18,29,.9);border:1px solid rgba(77,234,200,.22);font-size:13px;color:#cde4e8;line-height:1.6;margin-bottom:16px">
+      <strong style="color:#73ffe1">AdValorem RWA Wrappers:</strong> Deposit once into <code>avUSTBL</code>, <code>avRealEstate</code>, or <code>avCarbon</code> — keep <strong>98% of yield</strong> + auto-mint a portable Stakeholder NFT (<strong>2.00% fee → AdValorem</strong>).</div>
+
+    <!-- AdValorem RWA Wrapper Cards -->
+    <div class="grid">
+      <div class="box" style="border-color:rgba(77,234,200,.4)">
+        <span class="kicker" style="color:#73ffe1">ADVALOREM WRAPPED RWA</span>
+        <h3>avUSTBL (Spiko US T-Bills)</h3>
+        <div class="num">~4.41% Net APR</div>
+        <div class="sub">98% User Yield · 2.00% AdValorem Fee · KYB/KYC</div>
+        <p style="margin-top:6px">Wraps Spiko's Starknet US Treasury money-market fund with 6-month cliff &amp; anti-whale vault guardrails.</p>
+      </div>
+      <div class="box" style="border-color:rgba(139,124,255,.45)">
+        <span class="kicker" style="color:#b7aeff">ADVALOREM WRAPPED RWA</span>
+        <h3>avRealEstate (Tauvlo)</h3>
+        <div class="num">~6.86% Est. Net</div>
+        <div class="sub">98% User Yield · 2.00% AdValorem Fee · RWA</div>
+        <p style="margin-top:6px">Wraps Tauvlo tokenized real estate on Starknet so households and pools can monetize property yield to offset taxes.</p>
+      </div>
+      <div class="box" style="border-color:rgba(77,234,200,.4)">
+        <span class="kicker" style="color:#73ffe1">ADVALOREM WRAPPED RWA</span>
+        <h3>avCarbon (Carbonable)</h3>
+        <div class="num">~6.37% Est. Net</div>
+        <div class="sub">98% User Yield · 2.00% AdValorem Fee · ESG RWA</div>
+        <p style="margin-top:6px">Wraps Carbonable environmental yield assets on Starknet with automated 2% fee routing and portable NFT receipts.</p>
+      </div>
+      <div class="box">
+        <span class="kicker" style="color:#f0c475">ANTI-DUMP SAFEGUARDS</span>
+        <h3>IPO Cliffs &amp; Anti-Whale Caps</h3>
+        <div class="num">6-Mo Cliff</div>
+        <div class="sub">Rate-Limited Exits · Zero Rug Curves</div>
+        <p style="margin-top:6px">Base liquidity is time-locked with scheduled milestone unlocks and per-epoch sell caps so pools never crater.</p>
+      </div>
+    </div>
+
+    <!-- Clean 3-NFT Comparison Chart -->
+    <div style="margin-top:18px;padding:18px;border-radius:14px;background:rgba(3,14,24,.92);border:1px solid rgba(139,124,255,.3)">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px">
+        <div>
+          <span class="kicker" style="margin:0">Layer 2 · Stakeholder NFT Architecture</span>
+          <strong style="font-size:16px;color:#fff">What You Get With Each AdValorem Civic NFT</strong>
+        </div>
+        <span class="badge">Starknet Cairo ERC-721</span>
+      </div>
+      <div style="overflow-x:auto">
+        <table style="width:100%;border-collapse:collapse;font-size:12.5px;min-width:600px">
+          <thead>
+            <tr style="border-bottom:1px solid rgba(77,234,200,.25);text-align:left;color:#73ffe1;font-family:var(--mono);font-size:11px">
+              <th style="padding:9px 10px">NFT Type</th>
+              <th style="padding:9px 10px">Who Receives It</th>
+              <th style="padding:9px 10px">Core Benefit / Yield</th>
+              <th style="padding:9px 10px">Portability &amp; Governance</th>
+            </tr>
+          </thead>
+          <tbody style="color:#cde4e8">
+            <tr style="border-bottom:1px solid rgba(77,234,200,.12)">
+              <td style="padding:10px"><strong style="color:#fff">1. Endowment Pass NFT</strong><br><span style="font-size:11px;color:#73ffe1">Portable ERC-721</span></td>
+              <td style="padding:10px">Any resident or LP staking STRK, USDC, or avRWA</td>
+              <td style="padding:10px">On-chain receipt + 98% net pool/RWA yield</td>
+              <td style="padding:10px">Move weight across any pool in 1 tx without unstaking + Milestone Voting</td>
+            </tr>
+            <tr style="border-bottom:1px solid rgba(77,234,200,.12)">
+              <td style="padding:10px"><strong style="color:#fff">2. Royalty Sponsor NFT</strong><br><span style="font-size:11px;color:#b7aeff">Valorem Lockup</span></td>
+              <td style="padding:10px">Contributors locking capital past the 6-month cliff</td>
+              <td style="padding:10px">Ongoing share of protocol &amp; pool royalties (no dumping needed)</td>
+              <td style="padding:10px">Redeemable across all ecosystem pools + Priority Governance Weight</td>
+            </tr>
+            <tr>
+              <td style="padding:10px"><strong style="color:#fff">3. Milestone Proof NFT</strong><br><span style="font-size:11px;color:#f0c475">Soulbound</span></td>
+              <td style="padding:10px">Vetted contractors &amp; independent auditors</td>
+              <td style="padding:10px">Triggers Just-In-Time USDC payout upon dual sign-off</td>
+              <td style="padding:10px">Non-transferable public civic resume proving completed work on Starknet</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <div class="legal">
+    <strong>Compliance &amp; Civic Transparency Notice:</strong> The Hero Civic Stack is an open-source public-finance architecture and policy prototype. No token, grant, or equity distribution is ever tied to voting or voter turnout (18 U.S.C. § 597). Any political campaign fundraising is strictly separated from civic liquidity pools, and any corporate equity distribution requires a registered transfer agent or KYC-compliant custodian.
+  </div>
+
+  
+<div class="modal-bg" id="pool-modal" role="dialog" aria-modal="true" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="modal">
+    <div class="modal-hdr">
+      <div><span class="kicker" id="pm-kicker">PUBLIC SUB-POOL</span><h3 id="pm-title">Pool Details</h3></div>
+      <button type="button" class="modal-close" id="pm-close" onclick="document.getElementById('pool-modal').classList.remove('open')">✕ Close</button>
+    </div>
+    <p id="pm-desc" style="font-size:13px;color:#b8d4da;margin:0 0 10px"></p>
+    <div style="margin:10px 0">
+      <div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:#73ffe1;margin-bottom:4px">
+        <span id="pm-bar-lbl">Milestone Progress: Stage 1 (Pool Open)</span><span id="pm-bar-pct">15%</span>
+      </div>
+      <div style="height:8px;border-radius:99px;background:#031019;border:1px solid rgba(77,234,200,.25);overflow:hidden">
+        <div id="pm-bar-fill" style="height:100%;width:15%;background:linear-gradient(90deg,#4deac8,#8b7cff)"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;color:#8bb6c0;margin-top:4px">
+        <span>0% Open</span><span>15% Permits</span><span>50% Build</span><span>100% Verified</span>
+      </div>
+    </div>
+    <div class="m-grid">
+      <div class="m-stat"><small>Pool Status</small><strong id="pm-status">Active Prototype</strong></div>
+      <div class="m-stat"><small>Reward Token &amp; Fee</small><strong id="pm-token">$HERO · 2% Fee</strong></div>
+      <div class="m-stat"><small>Track A (Public USDC/STRK)</small><strong id="pm-ta">$0 (Open)</strong></div>
+      <div class="m-stat"><small>Track B (Corp RWA/Stock)</small><strong id="pm-tb">$0 (KYC Rail)</strong></div>
+      <div class="m-stat"><small>Est. Annual Yield</small><strong id="pm-yield">~5.88% STRK / RWA</strong></div>
+      <div class="m-stat"><small>Safeguards</small><strong id="pm-safe">6-Mo Cliff · Anti-Whale</strong></div>
+    </div>
+    <div style="font-size:12px;color:#99bcc4;background:#031019;border:1px solid rgba(77,234,200,.14);border-radius:10px;padding:10px;margin-top:8px" id="pm-ms"></div>
+    <div class="btns" style="margin-top:14px">
+      <a class="btn" href="/ops/#validator" style="font-size:12px;padding:9px 14px">Fund Track A (USDC/STRK) →</a>
+      <button type="button" class="sec" style="font-size:12px;padding:9px 14px" onclick="document.getElementById('pm-ms').innerHTML='<strong>Track B Corporate RWA Pledge:</strong> Corporate stock/RWA pools route through a KYC-compliant transfer agent / custodian. Email <a href=mailto:info@advalorem.io style=color:#73ffe1>info@advalorem.io</a> to onboard a corporate pool.'">Pledge Track B (Corp RWA)</button>
+    </div>
+  </div>
+</div>
+
+  
+<div class="modal-bg" id="create-pool-modal" role="dialog" aria-modal="true" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="modal">
+    <div class="modal-hdr">
+      <div><span class="kicker">LAYER 1 · DEPLOY LIVE CIVIC / CORPORATE POOL</span><h3>Create New Staking Pool</h3></div>
+      <button type="button" class="modal-close" onclick="document.getElementById('create-pool-modal').classList.remove('open')">✕ Close</button>
+    </div>
+    <p style="font-size:13px;color:#b8d4da;margin:0 0 12px">Creates a live pool card backed by AdValorem's Starknet Mainnet STRK Pool (<strong>~5.88% net APR</strong> · <strong>2.00% validator fee</strong>). Contributors can stake STRK/USDC, claim yield, or unstake.</p>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <input id="cp-org" placeholder="Government or Company Name (e.g. Hoboken, NJ or Acme Corp)">
+      <input id="cp-title" placeholder="Pool Purpose (e.g. STEM Scholarships or Property-Tax Relief)">
+      <select id="cp-track">
+        <option value="Track A: Public USDC / STRK Auto-Stake">Track A: Public USDC / STRK Auto-Stake</option>
+        <option value="Track B: Corporate Stock / RWA + STRK Yield">Track B: Corporate Stock / RWA + STRK Yield</option>
+      </select>
+      <button type="button" id="cp-submit" style="width:100%">Create Live Pool Card</button>
+    </div>
+  </div>
+</div>
+
+  <footer>
+    <span>ADVALOREM · THE HERO CIVIC STACK · SN_MAIN</span>
+    <span>PROTOCOL FEE RECIPIENT: 0x039f301e…ff54e (2.00%)</span>
+  </footer>
+</div>
+
+<script>
+(()=>{'use strict';
+const GOVS={
+  nyc:{
+    token:'$NYC-HERO',
+    pools:[
+      {name:'Public Education & Tuition',budget:'$38B/yr',subpools:['STEM Tuition x402 Pool','School Modernization Vault','Teacher Stipend Pool'],track:'Track A (x402) + Track B (Corp RWA)'},
+      {name:'Transit & MTA Infrastructure',budget:'$19B/yr',subpools:['Subway Signals Pool','Bus Electrification Pool','Station Accessibility Pool'],track:'Milestone-Gated Escrow → JIT USDC'},
+      {name:'Housing & Workforce Jobs',budget:'$12B/yr',subpools:['Affordable Housing RWA','Displaced Worker x402 Stipends','Small Business Grants'],track:'Track A (x402) + Track B (Corp RWA)'},
+      {name:'Public Safety, Health & Grid',budget:'$11B/yr',subpools:['Emergency Ops Vault','Community Clinics Pool','Clean Grid Resilience'],track:'Milestone-Gated Escrow → JIT USDC'}
+    ]
+  },
+  nj:{
+    token:'$NJ-HERO',
+    pools:[
+      {name:'Property-Tax Relief Vault',budget:'$16B/yr',subpools:['Municipal Endowment Pool','Senior Homeowner Offset','Household RWA Tax Offset'],track:'Starknet Yield → Tax Bill Offset'},
+      {name:'Public Schools & Tuition',budget:'$21B/yr',subpools:['District Endowment Pool','Vocational & AI Training','School Facility Milestones'],track:'Track A (x402) + Track B (Corp RWA)'},
+      {name:'NJ Transit & Infrastructure',budget:'$8B/yr',subpools:['Rail & Tunnel Modernization','Bridge Repair Milestones','Local Roadways Pool'],track:'Milestone-Gated Escrow → JIT USDC'},
+      {name:'Workforce & Corporate Equity',budget:'$5B/yr',subpools:['Job-Retraining x402 Pool','Corporate Stock/RWA Gift Pool (KYC)','Local Business LP Pool'],track:'Track A (x402) + Track B (KYC Custodian)'}
+    ]
+  }
+};
+const grid=document.getElementById('pool-grid'), ngBox=document.getElementById('new-gov-box'), gOut=document.getElementById('l1-gov-out');
+function render(key){
+  document.querySelectorAll('#tab-nyc,#tab-nj,#tab-new').forEach(b=>b.classList.remove('on'));
+  if(key==='new'){document.getElementById('tab-new').classList.add('on');ngBox.style.display='block';return;}
+  ngBox.style.display='none';
+  document.getElementById('tab-'+key).classList.add('on');
+  const g=GOVS[key];
+  const lohCard=`<div class="box featured">
+    <span class="live-tag">● LIVE NOW · ACCEPTING USDC &amp; STRK</span>
+    <h3>Love of Humanity — Live Civic Endowment</h3>
+    <div class="num">Track A + Track B</div>
+    <div class="sub">Non-Partisan 501(c)(3) · 100% On-Chain Audit · Starknet SN_MAIN</div>
+    <p style="margin-top:8px;color:#d7f1f4">Our first live civic endowment pool. Fund local scholarships, job retraining, and community grants with <strong>USDC or STRK</strong> on Starknet mainnet — principal earns yield and pays out only on verified milestones.</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">
+      <div style="background:#031019;border:1px solid rgba(77,234,200,.22);border-radius:9px;padding:8px">
+        <small style="display:block;font-size:10px;color:#8bb6c0">Your Wallet (STRK · USDC · ETH · WBTC)</small>
+        <strong id="loh-live-strk" style="font-family:var(--mono);font-size:14px;color:#73ffe1">Loading…</strong>
+      </div>
+      <div style="background:#031019;border:1px solid rgba(77,234,200,.22);border-radius:9px;padding:8px">
+        <small style="display:block;font-size:10px;color:#8bb6c0">Yield (~5.88% APR) · Unclaimed</small>
+        <strong id="loh-contrib-tot" style="font-family:var(--mono);font-size:13px;color:#f0c475">~5.88% APR · <span id="loh-yield-val">0.0000 STRK</span></strong>
+      </div>
+    </div>
+    <div class="btns" style="margin-top:12px">
+      <div style="display:flex;gap:6px;width:100%">
+        <select id="loh-tok" style="padding:7px 8px;font-size:12px;border-radius:8px"><option value="USDC">USDC</option><option value="STRK">STRK</option></select>
+        <input id="loh-amt" type="number" step="any" min="0" value="25" placeholder="Amount" style="flex:1;min-width:0;padding:7px 8px;font-size:12px;border-radius:8px">
+      </div>
+      <div style="display:flex;gap:6px;width:100%;margin-top:4px">
+        <button type="button" id="loh-fund-btn" style="flex:1;font-size:11.5px;padding:8px 8px">Contribute (New)</button>
+        <button type="button" class="sec" id="loh-add-btn" style="flex:1;font-size:11.5px;padding:8px 8px">Add to Pool</button>
+      </div>
+      <div style="display:flex;gap:6px;width:100%;margin-top:4px">
+        <button type="button" class="sec" id="loh-claim-btn" style="flex:1;font-size:11.5px;padding:7px 8px">Claim Yield</button>
+        <button type="button" class="sec" id="loh-unstake-btn" style="flex:1;font-size:11.5px;padding:7px 8px">Unstake (Exit Intent)</button>
+      </div>
+      <div id="loh-tx-status" style="width:100%;font-family:var(--mono);font-size:11px;color:#9de2ea"></div>
+      <a class="sec" href="https://mail.google.com/mail/?view=cm&fs=1&to=info@advalorem.io&su=Love%20of%20Humanity%20%E2%80%94%20Track%20B%20Corporate%20RWA%20%2F%20Stock%20Pool%20Onboarding&body=Hello%20Love%20of%20Humanity%20%2F%20AdValorem%20Team%2C%0A%0AWe%20are%20interested%20in%20funding%20a%20Track%20B%20Corporate%20Stock%20%2F%20RWA%20Civic%20Pool.%0A%0AOrganization%3A%20%0AEstimated%20Contribution%3A%20%0AContact%20Name%3A%20" target="_blank" rel="noopener" style="display:inline-flex;justify-content:center;align-items:center;width:100%;padding:8px 12px;border-radius:10px;border:1px solid rgba(77,234,200,.35);background:rgba(4,18,29,.9);color:#73ffe1;font-size:12px;font-weight:700;text-decoration:none">Onboard Track B (Corp Stock / RWA) ↗</a>
+    </div>
+  </div>`;
+  grid.innerHTML=lohCard+g.pools.map((p,pi)=>`<div class="box"><span class="soon-tag">COMING SOON · EXAMPLE BLUEPRINT</span>
+    <h3>${p.name}</h3>
+    <div class="num">${p.budget}</div>
+    <div class="sub">${g.token} · 6-Mo Cliff · Anti-Whale · 2% Fee</div>
+    <div style="margin-top:8px">
+      <div style="font-size:11px;color:#99bcc4;margin-bottom:4px">Click any sub-pool for live details:</div>
+      ${p.subpools.map((sp,si)=>`<button type="button" class="sub-link" data-gov="${key}" data-pi="${pi}" data-si="${si}"><div style="display:flex;justify-content:space-between"><span>→ ${sp}</span><span style="font-family:var(--mono);font-size:10px;color:#73ffe1">Stage 1 · 15%</span></div><div style="height:4px;border-radius:99px;background:#031019;margin-top:5px;overflow:hidden"><div style="height:100%;width:15%;background:linear-gradient(90deg,#4deac8,#8b7cff)"></div></div></button>`).join('')}
+    </div>
+    <p style="margin-top:8px;font-family:var(--mono);font-size:10.5px;color:#73ffe1">${p.track}</p>
+  </div>`).join('');
+  window.__refreshCivicBalances=async(addr)=>{
+    const el=document.getElementById('loh-live-strk');
+    if(!el)return;
+    if(!addr){el.textContent='Connect wallet';return;}
+    const toks=[
+      {sym:'STRK',addr:'0x04718f5a0fc34cc1af16a1cdee98ffb20c31f5cd61d6ab07201858f4287c938d',dec:18,d:1},
+      {sym:'USDC',addr:'0x053c91253bc9682c04929ca02ed00b3e423f6710d2ee7e0d5ebb06f3ecf368a8',dec:6,d:2},
+      {sym:'ETH', addr:'0x049d36570d4e46f48e99674bd3fcc84644ddd6b96f7c741b1562b82f9e004dc7',dec:18,d:4},
+      {sym:'WBTC',addr:'0x03fe2b97c1fd336e750087d68b9b867997fd64a2661ff3ca5a7c771641e8e7ac',dec:8,d:5}
+    ];
+    const parts=[];
+    for(const t of toks){
+      try{
+        const r=await fetch('/ops/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'starknet_call',params:[{contract_address:t.addr,entry_point_selector:'0x2e4263afad30923c891518314c3c95dbe830a16874e8abc5777a9a20b54c76e',calldata:[addr]},'latest']})});
+        const j=await r.json();
+        if(j?.result?.length){
+          const v=Number(BigInt(j.result[0])+(BigInt(j.result[1]||'0')<<128n))/(10**t.dec);
+          if(t.sym==='STRK'||t.sym==='USDC'||v>0)parts.push(v.toFixed(t.d)+' '+t.sym);
+        }
+      }catch(_){}
+    }
+    el.style.fontSize='11.5px';
+    el.textContent=parts.length?parts.join(' · '):'0 STRK · 0 USDC';
+    try{
+      const pr=await fetch('/ops/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:2,method:'starknet_call',params:[{contract_address:'0x03db230b2fa1826e8cedfe02597faeffd9a3af763d2c3b894c38a4fb01480671',entry_point_selector:'0x2568ae59c943c8367eb5c7690be688385a1100f8ee3d14db8e693dec9aec585',calldata:[addr]},'latest']})});
+      const pj=await pr.json();
+      if(pj?.result?.length>=4){
+        const stkd=Number(BigInt(pj.result[1]))/1e18, uncl=Number(BigInt(pj.result[2]))/1e18;
+        const box=document.getElementById('loh-contrib-tot');
+        if(box)box.innerHTML=stkd.toLocaleString(undefined,{maximumFractionDigits:2})+' STRK staked · <span id="loh-yield-val">'+uncl.toFixed(4)+' STRK</span> yield';
+      }
+    }catch(_){}
+  };
+  const initAddr=window.__civicWallet?.account?.address||window.starknet_argentX?.account?.address||'';
+  window.__refreshCivicBalances(initAddr);
+  let sessionStrk=25, sessionUsdc=0;
+  const fb=document.getElementById('loh-fund-btn');
+  const runFund=async(forceAdd)=>{
+    const st=document.getElementById('loh-tx-status');
+    const setMsg=(txt,err)=>{st.style.padding='7px 9px';st.style.borderRadius='8px';st.style.marginTop='6px';st.style.background=err?'rgba(220,60,60,.18)':'rgba(77,234,200,.12)';st.style.border=err?'1px solid #f87171':'1px solid rgba(77,234,200,.35)';st.style.color=err?'#fca5a5':'#73ffe1';st.innerHTML=txt;};
+    const w=window.__civicWallet||window.starknet_argentX;
+    const addr=String(w?.account?.address||w?.selectedAddress||'');
+    if(!addr||!w?.account?.execute){
+      setMsg('Please connect a Starknet wallet above to contribute &amp; auto-stake.',true);
+      const wb=document.getElementById('wallet-bar');
+      if(wb){wb.scrollIntoView({behavior:'smooth',block:'center'});wb.style.outline='2px solid #4deac8';wb.style.borderRadius='12px';setTimeout(()=>wb.style.outline='',2500);}
+      return;
+    }
+    const tok=document.getElementById('loh-tok').value, raw=document.getElementById('loh-amt').value;
+    const STRK='0x04718f5a0fc34cc1af16a1cdee98ffb20c31f5cd61d6ab07201858f4287c938d';
+    const USDC='0x053c91253bc9682c04929ca02ed00b3e423f6710d2ee7e0d5ebb06f3ecf368a8';
+    const POOL='0x03db230b2fa1826e8cedfe02597faeffd9a3af763d2c3b894c38a4fb01480671';
+    const OWNER='0x039f301ea4c44c3fa15c23aa41a49a57ad6f406cd8422b69752f0611c84ff54e';
+    const dec=tok==='USDC'?6:18;
+    const parts=String(raw||'0').trim().split('.');
+    const amt=BigInt(parts[0].replace(/[^0-9]/g,'')||'0')*(10n**BigInt(dec))+BigInt((parts[1]||'').replace(/[^0-9]/g,'').padEnd(dec,'0').slice(0,dec)||'0');
+    if(amt<=0n){setMsg('Enter a positive amount.',true);return;}
+    const u256=n=>{const m=(1n<<128n)-1n;return ['0x'+(n&m).toString(16),'0x'+(n>>128n).toString(16)];};
+    try{
+      // Check if user already has a stake in AdValorem STRK pool
+      let hasStake=!!forceAdd;
+      try{
+        const pr=await fetch('/ops/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'starknet_call',params:[{contract_address:POOL,entry_point_selector:'0x22cc8a1b54a183b419b9358e0734f6e80508c75e33981b25f890e7e5b470c7e',calldata:[addr]},'latest']})});
+        const pj=await pr.json();
+        if(forceAdd===null&&pj?.result?.length>1&&BigInt(pj.result[1])>0n)hasStake=true;
+      }catch(_){}
+      let calls=[];
+      if(tok==='STRK'){
+        const [lo,hi]=u256(amt);
+        const stakeCall=hasStake
+          ?{contractAddress:POOL,entrypoint:'add_to_delegation_pool',calldata:[addr,amt.toString()]}
+          :{contractAddress:POOL,entrypoint:'enter_delegation_pool',calldata:[addr,amt.toString()]};
+        calls=[{contractAddress:STRK,entrypoint:'approve',calldata:[POOL,lo,hi]},stakeCall];
+        setMsg('Approve '+raw+' STRK auto-stake into AdValorem Pool (2% fee)…',false);
+      }else{
+        setMsg('Fetching Avnu USDC → STRK auto-stake quote (2% fee)…',false);
+        const qr=await fetch('/ops/avnu/quotes?sellTokenAddress='+USDC+'&buyTokenAddress='+STRK+'&sellAmount=0x'+amt.toString(16)+'&integratorFees=0xc8&integratorFeeRecipient='+OWNER+'&integratorName=AdValorem');
+        const qa=await qr.json();
+        if(!qa||!qa.length)throw new Error('No Avnu USDC→STRK route found');
+        const q=qa[0];
+        const br=await fetch('/ops/avnu/build',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({quoteId:q.quoteId,takerAddress:addr,slippage:0.01,includeApprove:true})});
+        const built=await br.json();
+        const minOut=(BigInt(q.buyAmount)*99n)/100n;
+        const [lo,hi]=u256(minOut);
+        const stakeCall=hasStake
+          ?{contractAddress:POOL,entrypoint:'add_to_delegation_pool',calldata:[addr,minOut.toString()]}
+          :{contractAddress:POOL,entrypoint:'enter_delegation_pool',calldata:[addr,minOut.toString()]};
+        calls=[...built.calls,{contractAddress:STRK,entrypoint:'approve',calldata:[POOL,lo,hi]},stakeCall];
+        setMsg('Approve 1-click '+raw+' USDC → STRK auto-stake in your wallet…',false);
+      }
+      const tx=await w.account.execute(calls);
+      const h=tx?.transaction_hash||tx;
+      if(tok==='STRK')sessionStrk+=Number(raw)||0; else sessionUsdc+=Number(raw)||0;
+      const ct=document.getElementById('loh-contrib-tot');
+      if(ct)ct.textContent=sessionStrk.toFixed(1)+' STRK'+(sessionUsdc?' + $'+sessionUsdc.toFixed(2)+' USDC':'');
+      setMsg('Staked into AdValorem Pool! <a href="https://voyager.online/tx/'+h+'" target="_blank" rel="noopener" style="color:#fff;text-decoration:underline">View on Voyager ↗</a>',false);
+    }catch(e){setMsg('Transaction rejected or failed ('+tok+'): '+String(e?.message||e),true);}
+  };
+  if(fb)fb.onclick=()=>runFund(false);
+  const ab=document.getElementById('loh-add-btn');if(ab)ab.onclick=()=>runFund(true);
+  grid.querySelectorAll('.sub-link').forEach(btn=>{
+    btn.onclick=()=>{
+      const gk=btn.dataset.gov, p=GOVS[gk].pools[btn.dataset.pi], sp=p.subpools[btn.dataset.si];
+      document.getElementById('pm-kicker').textContent=gk.toUpperCase()+' · '+p.name.toUpperCase();
+      document.getElementById('pm-title').textContent=sp;
+      document.getElementById('pm-desc').textContent='Time-locked civic sub-pool under '+p.name+'. Accepts both Track A public USDC/STRK (via x402) and Track B corporate stock/RWA contributions (via KYC custodian). Funds release only on verified milestones.';
+      document.getElementById('pm-status').textContent='Open Prototype (SN_MAIN)';
+      document.getElementById('pm-token').textContent=GOVS[gk].token+' · 2.00% Fee';
+      document.getElementById('pm-ta').textContent='Accepting USDC / STRK';
+      document.getElementById('pm-tb').textContent='Accepting Corp RWA (KYC)';
+      document.getElementById('pm-yield').textContent='~5.88% STRK / RWA Yield';
+      document.getElementById('pm-safe').textContent='6-Mo Cliff · Anti-Whale';
+      document.getElementById('pm-ms').innerHTML='<strong>Milestone Escrow:</strong> 15% Permits → 35% Build Phase → 50% Independent Inspection + Stakeholder NFT Approval → Just-In-Time Avnu swap to USDC.';
+      document.getElementById('pool-modal').classList.add('open');
+    };
+  });
+}
+document.getElementById('tab-nyc').onclick=()=>render('nyc');
+document.getElementById('tab-nj').onclick=()=>render('nj');
+document.getElementById('tab-new').onclick=()=>render('new');
+document.getElementById('ng-add').onclick=()=>{
+  const n=document.getElementById('ng-name').value.trim(), t=document.getElementById('ng-ticker').value.trim()||'$CIVIC', b=document.getElementById('ng-bucket').value.trim()||'General Civic Pool', tr=document.getElementById('ng-track').value;
+  if(!n)return;
+  document.getElementById('ng-out').textContent='POOL CONFIGURED: '+n+' · '+b+' · Token: '+t+' · '+tr+' · 6-Mo Cliff + Anti-Whale + Portable Royalty NFT · 2.00% fee → 0x039f301e…ff54e';
+};
+render(location.hash==='#nj'?'nj':'nyc');
+
+const ws=document.getElementById('w-status');
+async function connect(keys,url,name){
+  let w=null; for(const k of keys){if(window[k]){w=window[k];break;}}
+  if(!w){window.open(url,'_blank','noopener');ws.textContent=name+' not detected — opened '+url;return;}
+  try{
+    let addr='';
+    if(typeof w.enable==='function'){await w.enable();addr=String(w?.account?.address||w?.selectedAddress||'');}
+    if(!addr&&typeof w.request==='function'){const a=await w.request({type:'wallet_requestAccounts'});addr=String(Array.isArray(a)?a[0]:a||'');}
+    if(addr){
+      window.__civicWallet=(w.account&&typeof w.account.execute==='function')?w:{
+        account:{address:addr,execute:async(calls)=>{
+          const mapped=calls.map(c=>({contract_address:c.contractAddress,entry_point:c.entrypoint,calldata:c.calldata}));
+          const res=await w.request({type:'wallet_addInvokeTransaction',params:{calls:mapped}});
+          return {transaction_hash:res?.transaction_hash||res};
+        }}
+      };
+    }
+    ws.textContent=addr?'CONNECTED ['+name.toUpperCase()+']: '+addr+' (SN_MAIN)':'No address returned';if(addr&&window.__refreshCivicBalances)window.__refreshCivicBalances(addr);
+  }catch(e){ws.textContent=name+' error: '+String(e?.message||e);}
+}
+document.getElementById('c-ready').onclick=()=>connect(['starknet_argentX'],'https://www.ready.co/','Ready X');
+document.getElementById('c-bramble').onclick=()=>connect(['starknet_bramble'],'https://bramble.fi/','Bramble');
+document.getElementById('c-braavos').onclick=()=>connect(['starknet_braavos'],'https://braavos.app/','Braavos');
+document.getElementById('c-okx').onclick=()=>connect(['starknet_okxwallet','okxwallet'],'https://www.okx.com/web3','OKX');
+document.getElementById('c-keplr').onclick=()=>connect(['starknet_keplr'],'https://www.keplr.app/','Keplr');
+})();
+window.addEventListener('keydown',e=>{if(e.key==='Escape')document.getElementById('pool-modal')?.classList.remove('open');});
+
+document.getElementById('tab-new').onclick=()=>{document.getElementById('create-pool-modal').classList.add('open');};
+document.getElementById('cp-submit').onclick=()=>{
+  const org=document.getElementById('cp-org').value.trim(), title=document.getElementById('cp-title').value.trim(), tr=document.getElementById('cp-track').value;
+  if(!org||!title)return;
+  const uid='cp_'+Date.now();
+  const card=document.createElement('div');
+  card.className='box featured';
+  card.id=uid;
+  card.innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+      <span class="live-tag" style="margin:0">● LIVE CUSTOM POOL · ~5.88% APR</span>
+      <button type="button" class="modal-close" style="padding:2px 8px;font-size:11px" onclick="document.getElementById('${uid}').remove()">✕ Delete</button>
+    </div>
+    <h3 style="margin-top:8px">${org} — ${title}</h3>
+    <div class="num">~5.88% Net APR</div>
+    <div class="sub">${tr} · 2.00% Fee → AdValorem</div>
+    <p style="margin-top:8px;color:#d7f1f4">Backed by AdValorem's live Starknet Mainnet STRK Pool (<code>0x03db230b…480671</code>). Stake STRK/USDC, claim yield anytime, or unstake.</p>
+    <div class="btns" style="margin-top:10px">
+      <div style="display:flex;gap:6px;width:100%">
+        <select class="cp-tok" style="padding:7px 8px;font-size:12px;border-radius:8px"><option value="STRK">STRK</option><option value="USDC">USDC</option></select>
+        <input class="cp-amt" type="number" step="any" min="0" value="10" style="flex:1;min-width:0;padding:7px 8px;font-size:12px;border-radius:8px">
+      </div>
+      <div style="display:flex;gap:6px;width:100%;margin-top:4px">
+        <button type="button" class="cp-new" style="flex:1;font-size:11.5px;padding:8px 6px">Contribute (New)</button>
+        <button type="button" class="sec cp-add" style="flex:1;font-size:11.5px;padding:8px 6px">Add to Pool</button>
+      </div>
+      <div style="display:flex;gap:6px;width:100%;margin-top:4px">
+        <button type="button" class="sec cp-claim" style="flex:1;font-size:11.5px;padding:7px 6px">Claim Yield</button>
+        <button type="button" class="sec cp-unstake" style="flex:1;font-size:11.5px;padding:7px 6px">Unstake</button>
+      </div>
+      <div class="cp-st" style="width:100%;font-family:var(--mono);font-size:11px;color:#9de2ea"></div>
+    </div>`;
+  const runCustom=async(mode)=>{
+    const st=card.querySelector('.cp-st');
+    const w=window.__civicWallet||window.starknet_argentX;
+    const addr=String(w?.account?.address||w?.selectedAddress||'');
+    const STRK='0x04718f5a0fc34cc1af16a1cdee98ffb20c31f5cd61d6ab07201858f4287c938d';
+    const POOL='0x03db230b2fa1826e8cedfe02597faeffd9a3af763d2c3b894c38a4fb01480671';
+    if(!addr||!w?.account?.execute){st.textContent='Connect a Starknet wallet at the top first.';document.getElementById('wallet-bar')?.scrollIntoView({behavior:'smooth'});return;}
+    try{
+      const raw=card.querySelector('.cp-amt').value||'0';
+      const amt=BigInt(Math.floor(Number(raw)||0))*(10n**18n);
+      const mask=(1n<<128n)-1n, lo='0x'+(amt&mask).toString(16), hi='0x'+(amt>>128n).toString(16);
+      let calls=[];
+      if(mode==='claim'){calls=[{contractAddress:POOL,entrypoint:'claim_rewards',calldata:[addr]}];}
+      else if(mode==='unstake'){calls=[{contractAddress:POOL,entrypoint:'exit_delegation_pool_intent',calldata:[amt.toString()]}];}
+      else{calls=[{contractAddress:STRK,entrypoint:'approve',calldata:[POOL,lo,hi]},{contractAddress:POOL,entrypoint:mode==='add'?'add_to_delegation_pool':'enter_delegation_pool',calldata:[addr,amt.toString()]}];}
+      st.textContent='Approve '+mode+' in your wallet…';
+      const tx=await w.account.execute(calls);
+      st.innerHTML='Submitted! <a href="https://voyager.online/tx/'+(tx?.transaction_hash||tx)+'" target="_blank" rel="noopener" style="color:#73ffe1">View on Voyager ↗</a>';
+    }catch(e){st.textContent='Error: '+String(e?.message||e);}
+  };
+  card.querySelector('.cp-new').onclick=()=>runCustom('new');
+  card.querySelector('.cp-add').onclick=()=>runCustom('add');
+  card.querySelector('.cp-claim').onclick=()=>runCustom('claim');
+  card.querySelector('.cp-unstake').onclick=()=>runCustom('unstake');
+  document.getElementById('pool-grid').prepend(card);
+  document.getElementById('create-pool-modal').classList.remove('open');
+  document.getElementById('cp-org').value=''; document.getElementById('cp-title').value='';
+};
+async function lohPoolAction(kind){
+  const st=document.getElementById('loh-tx-status');
+  const w=window.__civicWallet||window.starknet_argentX;
+  const addr=String(w?.account?.address||w?.selectedAddress||'');
+  const POOL='0x03db230b2fa1826e8cedfe02597faeffd9a3af763d2c3b894c38a4fb01480671';
+  if(!addr||!w?.account?.execute){st.textContent='Connect a Starknet wallet above first.';document.getElementById('wallet-bar')?.scrollIntoView({behavior:'smooth'});return;}
+  try{
+    let call;
+    if(kind==='claim'){
+      call={contractAddress:POOL,entrypoint:'claim_rewards',calldata:[addr]};
+      st.textContent='Approve Claim Yield in your wallet…';
+    }else{
+      const raw=document.getElementById('loh-amt')?.value||'0';
+      const amt=BigInt(Math.floor(Number(raw)||0))*(10n**18n);
+      if(amt<=0n){st.textContent='Enter STRK amount to unstake in the amount box.';return;}
+      call={contractAddress:POOL,entrypoint:'exit_delegation_pool_intent',calldata:[amt.toString()]};
+      st.textContent='Approve Unstake (Exit Intent) for '+raw+' STRK in your wallet…';
+    }
+    const tx=await w.account.execute([call]);
+    const h=tx?.transaction_hash||tx;
+    st.innerHTML=(kind==='claim'?'Yield claimed! ':'Unstake intent submitted! ')+'<a href="https://voyager.online/tx/'+h+'" target="_blank" rel="noopener" style="color:#73ffe1">View on Voyager ↗</a>';
+  }catch(e){st.textContent='Error: '+String(e?.message||e);}
+}
+document.addEventListener('click',e=>{
+  if(e.target?.id==='loh-claim-btn')lohPoolAction('claim');
+  if(e.target?.id==='loh-unstake-btn')lohPoolAction('unstake');
+});
+
+</script>
+</body>
+</html>

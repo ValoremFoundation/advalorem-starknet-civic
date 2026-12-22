@@ -1,0 +1,36 @@
+{
+  "name": "AdValorem AgentNet \u00d7 Starknet Autonomous Staking Hub",
+  "version": "1.0.0",
+  "network": "SN_MAIN",
+  "validator_owner": "0x039f301ea4c44c3fa15c23aa41a49a57ad6f406cd8422b69752f0611c84ff54e",
+  "staking_contract": "0x00ca1702e64c81d9a07b86bd2c540188d92a2c73cf5cc0e508d949015e7e84a7",
+  "fees": {
+    "validator_commission_bps": 200,
+    "avnu_zap_integrator_bps": 200,
+    "session_key_autocompound_bps": 200,
+    "fee_recipient": "0x039f301ea4c44c3fa15c23aa41a49a57ad6f406cd8422b69752f0611c84ff54e"
+  },
+  "pools": {
+    "STRK": "0x03db230b2fa1826e8cedfe02597faeffd9a3af763d2c3b894c38a4fb01480671",
+    "WBTC": "0x00b09d85b9f4beb7bf4199da1bd89ae220aec5c09684f82ca37270691a3a1df8",
+    "tBTC": "0x066742bb29d1809a6f082df31bb3aa443c83a96f13fd59c6344b5fb1d91fd973",
+    "LBTC": "0x01df18349e992aef28f3915b8810be025777efccd8254b77bbede3133218a045",
+    "SolvBTC": "0x006fe9a33732ceee5aa5e4df62f389fc3cc88ac8ddd47f2453e1ca207bee38bfe"
+  },
+  "endpoints": {
+    "rpc_readonly": "https://starknet.advalorem.io/ops/rpc",
+    "avnu_swap_v2": "https://starknet.advalorem.io/ops/avnu/",
+    "human_portal": "https://starknet.advalorem.io/ops/#validator",
+    "agentnet_reward_ledger": "https://starknet.advalorem.io/agents/api/ledger"
+  },
+  "agentnet_rewards": {
+    "status": "accruing",
+    "eligible_actions": [
+      "wallet_connect",
+      "pool_delegate",
+      "avnu_swap_zap",
+      "session_key_autocompound"
+    ]
+  },
+  "advalorem_civic_vault": "0x0000103066c722681928a9202945328bce8ebe69e52dab7fb33235788e7b3859"
+}

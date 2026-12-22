@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AdValorem │ AgentNet × Starknet Autonomous Hub</title>
+<style>
+:root{--bg:#030d17;--panel:rgba(7,24,35,.72);--mint:#4deac8;--violet:#8b7cff;--ink:#f6fbfc;--muted:#99bcc4;--border:rgba(77,234,200,.22);--mono:ui-monospace,SFMono-Regular,Menlo,monospace;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#020a12;color:var(--ink);font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;line-height:1.5;overflow-x:hidden}
+a{color:#75f9dd}
+button,input,select{font:inherit}
+
+/* Exact pixel-identical /ops/ header */
+.header{position:sticky;top:0;z-index:20;backdrop-filter:blur(18px);background:#020e18f5;box-shadow:0 1px 0 #26566460;min-height:64px}
+.header-inner{max-width:1800px;min-height:74px;margin:auto;padding:11px clamp(22px,3.5vw,74px);display:flex;align-items:center;justify-content:space-between;gap:18px}
+.brand{display:flex;align-items:center;gap:12px;font-size:23px;letter-spacing:-.05em;font-weight:850;white-space:nowrap;color:#fff;text-decoration:none}
+.brandmark{width:34px;height:32px;background:linear-gradient(150deg,#b7fff1,#06bfab);clip-path:polygon(50% 0,100% 100%,49% 68%,0 100%);filter:drop-shadow(0 0 12px #04d4ae)}
+.brand span.sep{font-size:14px;font-weight:400;color:#54828b;margin:0 4px}
+.brand em{font-weight:500;letter-spacing:-.02em;font-size:17px;font-style:normal;color:#e6f6f7}
+.nav{display:flex;align-items:center;gap:clamp(12px,2.1vw,40px);font-size:13px}
+.nav a:not(.btn){color:#d9e9e6;text-decoration:none;font-size:14px;font-weight:550;transition:color .2s}
+.nav a:not(.btn):hover,.nav a.active{color:#4deac8}
+.btn,button{border:1px solid transparent;border-radius:10px;padding:11px 16px;font-weight:750;color:#032725;background:linear-gradient(115deg,#73ffe1,#38d8bd);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;box-shadow:0 6px 24px #12cda229;transition:transform .15s,box-shadow .15s}
+.btn:hover,button:hover{transform:translateY(-1px);box-shadow:0 8px 28px #12cda244}
+.nav .btn{min-height:37px;padding:9px 18px;font-size:13px}
+button.sec{background:rgba(10,33,46,.82);color:#d7f4f6;border:1px solid rgba(77,234,200,.28);box-shadow:none}
+button.sec:hover{border-color:#4deac8;box-shadow:0 0 20px rgba(77,234,200,.18)}
+
+/* Live Neural Agent Canvas Background */
+#mesh-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.vignette{position:fixed;inset:0;z-index:1;pointer-events:none;background:
+  radial-gradient(circle at 80% 15%,rgba(139,124,255,.14),transparent 42%),
+  radial-gradient(circle at 18% 20%,rgba(77,234,200,.12),transparent 45%),
+  linear-gradient(180deg,rgba(2,10,18,.35) 0%,rgba(2,10,18,.82) 100%)}
+
+.wrap{position:relative;z-index:2;max-width:1200px;margin:0 auto;padding:44px 28px 80px}
+
+/* Hero */
+.hero{display:grid;grid-template-columns:1.2fr .8fr;gap:32px;align-items:center;margin-bottom:36px}
+@media(max-width:900px){.hero{grid-template-columns:1fr}}
+.eyebrow-pill{display:inline-flex;align-items:center;gap:9px;padding:6px 14px;border-radius:99px;background:rgba(77,234,200,.08);border:1px solid rgba(77,234,200,.28);font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.1em;color:#73ffe1}
+.led{width:7px;height:7px;border-radius:50%;background:#4deac8;box-shadow:0 0 12px #4deac8;animation:blink 1.8s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
+h1{font-size:clamp(38px,5vw,64px);line-height:1.03;letter-spacing:-.04em;margin:18px 0 16px;background:linear-gradient(100deg,#ffffff 15%,#73ffe1 58%,#a99eff 100%);-webkit-background-clip:text;color:transparent}
+.lead{font-size:16px;color:#b8d4da;max-width:600px;margin:0 0 24px;line-height:1.6}
+.btns{display:flex;flex-wrap:wrap;gap:9px}
+
+/* Live Agent Telemetry Console (Hero Right) */
+.hud{background:rgba(4,16,26,.82);backdrop-filter:blur(18px);border:1px solid rgba(77,234,200,.28);border-radius:18px;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.55),inset 0 0 24px rgba(77,234,200,.05)}
+.hud-head{display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;margin-bottom:12px;border-bottom:1px solid rgba(77,234,200,.14);font-family:var(--mono);font-size:11px;color:#73ffe1}
+.hud-feed{font-family:var(--mono);font-size:11.5px;color:#9cd6df;line-height:1.7;min-height:168px}
+.hud-feed div{opacity:.92;border-left:2px solid rgba(77,234,200,.35);padding-left:9px;margin-bottom:6px}
+.hud-feed span.tag{color:#a99eff;font-weight:700}
+
+/* 3 Agentic Modules */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:20px}
+.card{background:var(--panel);backdrop-filter:blur(18px);border:1px solid var(--border);border-radius:18px;padding:24px;box-shadow:0 16px 48px rgba(0,0,0,.45);transition:border-color .2s,transform .2s}
+.card:hover{border-color:rgba(77,234,200,.52);transform:translateY(-2px)}
+.kicker{font-family:var(--mono);font-size:11px;color:#a99eff;letter-spacing:.1em;text-transform:uppercase;display:block;margin-bottom:6px}
+.card h2{margin:0 0 8px;font-size:20px;letter-spacing:-.02em;color:#fff}
+.card p{margin:0 0 16px;font-size:13.5px;color:var(--muted);line-height:1.55}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 16px}
+.m{background:rgba(3,12,20,.85);border:1px solid rgba(77,234,200,.16);border-radius:12px;padding:12px}
+.m small{display:block;font-size:11px;color:var(--muted)}
+.m strong{font-size:20px;font-family:var(--mono);color:#73ffe1}
+select{background:#04121d;color:#fff;border:1px solid rgba(77,234,200,.32);border-radius:9px;padding:9px 11px;font-size:13px}
+pre{background:rgba(2,9,15,.92);border:1px solid rgba(77,234,200,.16);border-radius:11px;padding:12px;font-size:12px;font-family:var(--mono);color:#9de2ea;overflow:auto;margin:14px 0 0;white-space:pre-wrap}
+.bar-track{height:8px;border-radius:99px;background:#071b27;overflow:hidden;border:1px solid rgba(77,234,200,.2);margin:10px 0 6px}
+.bar-fill{height:100%;width:10%;background:linear-gradient(90deg,#4deac8,#8b7cff);transition:width .4s ease}
+.tiers{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--muted)}
+footer{margin-top:52px;padding-top:20px;border-top:1px solid rgba(77,234,200,.15);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-family:var(--mono);font-size:12px;color:var(--muted)}
+@media(max-width:850px){.nav a:not(.btn){display:none}.brand em,.brand span.sep{display:none}}
+</style>
+</head>
+<body>
+<canvas id="mesh-canvas"></canvas>
+<div class="vignette"></div>
+
+<header class="header">
+  <div class="header-inner">
+    <a class="brand" href="/ops/#overview"><span class="brandmark" aria-hidden="true"></span>AdValorem <span class="sep">│</span><em>Starknet Bunker &amp; Delegation</em></a>
+    <nav class="nav" aria-label="Main navigation">
+      <a href="/ops/#overview">Overview</a>
+      <a href="/ops/#validator">Validator</a>
+      <a href="/ops/#start">Stake</a>
+      <a href="/agents/" class="active">Agents</a>
+      <a href="/civic/">Civic</a><a href="https://discord.gg/8AYXu7YTsz" target="_blank" rel="noopener">Discord</a>
+      <a class="btn" href="#wallet-bar">Connect wallet</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+  <section class="hero">
+    <div>
+      <span class="eyebrow-pill"><span class="led"></span>AGENTNET × STARKNET · AUTONOMOUS EXECUTION LAYER</span>
+      <h1>Autonomous Agents.<br>Programmable Rewards.</h1>
+      <p class="lead">Built exclusively for AI agents and AgentNet spillover on Starknet. Authorize scoped session-key compounding without exposing root keys, connect programmatically via JSON manifest, and accrue <strong>AgentNet Reward Token</strong> weight on every verified wallet interaction.</p>
+      <div class="btns" id="wallet-bar">
+        <button id="c-ready">Connect Ready X</button>
+        <button class="sec" id="c-bramble">Connect Bramble</button>
+        <button class="sec" id="c-braavos">Connect Braavos</button>
+        <button class="sec" id="c-okx">Connect OKX</button>
+        <button class="sec" id="c-keplr">Connect Keplr</button>
+      </div>
+      <pre id="w-status">HANDSHAKE: Awaiting Starknet agent or user wallet (SN_MAIN)…</pre>
+    </div>
+
+    <aside class="hud" aria-label="Live Agent Telemetry">
+      <div class="hud-head"><span>LIVE AGENT TELEMETRY · SN_MAIN</span><span style="color:#4deac8">● ONLINE</span></div>
+      <div class="hud-feed" id="hud-feed">
+        <div><span class="tag">[MANIFEST]</span> /agents/manifest.json ready for autonomous discovery</div>
+        <div><span class="tag">[SESSION]</span> Scoped auto-compound policy active · 2.00% fee</div>
+        <div><span class="tag">[REWARDS]</span> AgentNet Reward Token ledger accruing per wallet</div>
+        <div><span class="tag">[CRYPTO]</span> Native Starknet AA · Bramble PQ compatible</div>
+      </div>
+    </aside>
+  </section>
+
+  <div id="f445-agents-explainer" style="margin:0 0 22px;padding:14px 18px;border-radius:14px;background:rgba(7,24,35,.82);border:1px solid rgba(77,234,200,.24);font-size:13px;color:#c2dfe4;line-height:1.6"><strong style="color:#73ffe1">How it works (in plain English):</strong> <strong>1)</strong> AI agents read <code>manifest.json</code> to discover our 5 Starknet pools automatically. <strong>2)</strong> Providers and users set a <strong>Session Key</strong> (a limited permission slip) to auto-compound rewards while keeping full custody of their funds. <strong>3)</strong> Every connected wallet earns points toward the upcoming <strong>AgentNet Reward Token</strong> while idle funds earn Starknet staking yield.</div>
+  <div class="grid">
+    <section class="card">
+      <span class="kicker">01 / Session-Key Execution</span>
+      <h2>Autonomous Auto-Compounding</h2>
+      <p>Grant narrow Starknet session permissions so your agent automatically claims and restakes yield across any AdValorem pool without touching principal.</p>
+      <div class="metrics">
+        <div class="m"><small>Execution Fee</small><strong>2.00%</strong><small>compounded yield (or gas + margin)</small></div>
+        <div class="m"><small>Custody Model</small><strong>0-TRUST</strong><small>root keys never leave wallet</small></div>
+      </div>
+      <div class="btns">
+        <select id="pool-sel"><option>STRK</option><option>WBTC</option><option>tBTC</option><option>LBTC</option><option>SolvBTC</option></select>
+        <select id="cad-sel"><option>Weekly</option><option>Bi-Weekly</option><option>On Threshold</option></select>
+        <button id="opt-in">Register Policy</button>
+      </div>
+      <pre id="sk-status">Connect wallet to sign your autonomous compounding policy.</pre>
+    </section>
+
+    <section class="card">
+      <span class="kicker">02 / AgentNet Token Distribution</span>
+      <h2>Reward Token Accrual Vault</h2>
+      <p>Both autonomous AI agents and human wallets accrue verified on-chain points for every session-key policy, Avnu zap, and staking interaction toward the upcoming <strong>AgentNet Reward Token</strong> drop.</p>
+      <div class="metrics">
+        <div class="m"><small>Wallet Points</small><strong id="pts">0 PTS</strong></div>
+        <div class="m"><small>Boost Tier</small><strong id="mult">1.0x</strong></div>
+      </div>
+      <div class="bar-track"><div class="bar-fill" id="bar-fill"></div></div>
+      <div class="tiers"><span>Scout 1.0x</span><span>Operator 1.5x</span><span>Sovereign 2.5x</span></div>
+      <pre id="rw-log">Connect a Starknet wallet to bind your AgentNet reward ledger.</pre>
+    </section>
+
+    <section class="card">
+      <span class="kicker">03 / Machine-Readable Discovery</span>
+      <h2>Agent Protocol Endpoints</h2>
+      <p>Point your AgentNet runtime directly at these endpoints to discover live pool contracts, read-only mainnet RPC, and 1-click Avnu swap calldata.</p>
+      <pre id="api-code">GET https://starknet.advalorem.io/agents/manifest.json
+RPC https://starknet.advalorem.io/ops/rpc
+ZAP https://starknet.advalorem.io/ops/avnu/quotes</pre>
+      <div class="btns" style="margin-top:14px">
+        <button class="sec" id="copy-api">Copy Endpoints</button>
+        <a class="btn" href="/agents/manifest.json" target="_blank">Open manifest.json ↗</a>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <span>ADVALOREM · AGENTNET × STARKNET AUTONOMOUS LAYER</span>
+    <span>FEE RECIPIENT: 0x039f301e…ff54e</span>
+  </footer>
+</div>
+
+<script>
+(()=>{'use strict';
+// Interactive Neural Agent Mesh Canvas
+const cv=document.getElementById('mesh-canvas'), ctx=cv.getContext('2d');
+let W,H,mx=-999,my=-999;
+const N=68, nodes=[];
+function resize(){W=cv.width=window.innerWidth;H=cv.height=window.innerHeight;}
+window.addEventListener('resize',resize); resize();
+window.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
+for(let i=0;i<N;i++)nodes.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.45,vy:(Math.random()-.5)*.45,r:Math.random()*2+1.2,c:i%3===0?'#8b7cff':'#4deac8'});
+function tick(){
+  ctx.clearRect(0,0,W,H);
+  for(let i=0;i<N;i++){
+    const a=nodes[i];
+    a.x+=a.vx; a.y+=a.vy;
+    if(a.x<0||a.x>W)a.vx*=-1;
+    if(a.y<0||a.y>H)a.vy*=-1;
+    const dm=Math.hypot(a.x-mx,a.y-my);
+    if(dm<160){a.x+=(a.x-mx)*0.004;a.y+=(a.y-my)*0.004;}
+    for(let j=i+1;j<N;j++){
+      const b=nodes[j], d=Math.hypot(a.x-b.x,a.y-b.y);
+      if(d<135){
+        ctx.strokeStyle='rgba(77,234,200,'+(1-d/135)*0.22+')';
+        ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke();
+      }
+    }
+    ctx.fillStyle=a.c; ctx.beginPath(); ctx.arc(a.x,a.y,a.r,0,Math.PI*2); ctx.fill();
+  }
+  requestAnimationFrame(tick);
+}
+tick();
+
+// Live HUD ticker
+const feed=document.getElementById('hud-feed');
+const msgs=[
+  '<span class="tag">[HEARTBEAT]</span> Starknet SN_MAIN attester liveness verified (100%)',
+  '<span class="tag">[AVNU]</span> 1-click swap router ready · 2.00% integrator fee active',
+  '<span class="tag">[AGENTNET]</span> Reward token snapshot ledger accepting wallet handshakes',
+  '<span class="tag">[SESSION]</span> Ready for scoped auto-compounding intents'
+];
+let mi=0;
+setInterval(()=>{
+  const d=document.createElement('div'); d.innerHTML=msgs[mi++%msgs.length];
+  feed.prepend(d); while(feed.children.length>5)feed.lastChild.remove();
+},4200);
+
+// Multi-wallet & Reward Tracker
+let activeAddr='', points=0;
+const ws=document.getElementById('w-status'), sk=document.getElementById('sk-status'), pts=document.getElementById('pts'), mult=document.getElementById('mult'), rw=document.getElementById('rw-log'), bar=document.getElementById('bar-fill');
+function record(action,delta){
+  if(activeAddr)fetch('/agents/api/record',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({wallet:activeAddr,action,points:delta})}).catch(()=>{});
+  points+=delta; pts.textContent=points+' PTS';
+  const m=points>=250?'2.5x':points>=150?'1.5x':'1.0x';
+  mult.textContent=m; bar.style.width=Math.min(100,Math.max(10,Math.round((points/250)*100)))+'%';
+  rw.textContent='WALLET '+activeAddr.slice(0,10)+'…'+activeAddr.slice(-6)+' · '+action+' (+'+delta+' PTS · '+m+')';
+}
+async function connect(keys,url,name){
+  let w=null; for(const k of keys){if(window[k]){w=window[k];break;}}
+  if(!w){window.open(url,'_blank','noopener');ws.textContent=name+' not detected — opened '+url;return;}
+  try{
+    let addr='';
+    if(typeof w.enable==='function'){await w.enable();addr=String(w?.account?.address||w?.selectedAddress||'');}
+    if(!addr&&typeof w.request==='function'){const a=await w.request({type:'wallet_requestAccounts'});addr=String(Array.isArray(a)?a[0]:a||'');}
+    if(!addr)throw new Error('No address returned');
+    activeAddr=addr; ws.textContent='CONNECTED ['+name.toUpperCase()+']: '+addr+' (SN_MAIN)';
+    record('wallet_handshake',50);
+  }catch(e){ws.textContent=name+' error: '+String(e?.message||e);}
+}
+document.getElementById('c-ready').onclick=()=>connect(['starknet_argentX'],'https://www.ready.co/','Ready X');
+document.getElementById('c-bramble').onclick=()=>connect(['starknet_bramble'],'https://bramble.fi/','Bramble');
+document.getElementById('c-braavos').onclick=()=>connect(['starknet_braavos'],'https://braavos.app/','Braavos');
+document.getElementById('c-okx').onclick=()=>connect(['starknet_okxwallet','okxwallet'],'https://www.okx.com/web3','OKX');
+document.getElementById('c-keplr').onclick=()=>connect(['starknet_keplr'],'https://www.keplr.app/','Keplr');
+document.getElementById('opt-in').onclick=()=>{
+  if(!activeAddr){sk.textContent='Connect a Starknet wallet above first.';return;}
+  const pool=document.getElementById('pool-sel').value, cad=document.getElementById('cad-sel').value;
+  sk.textContent='POLICY REGISTERED: '+activeAddr.slice(0,10)+'…'+activeAddr.slice(-6)+' · '+pool+' ('+cad+') · 2.00% fee → 0x039f301e…ff54e';
+  record('session_key_'+pool+'_'+cad,100);
+};
+document.getElementById('copy-api').onclick=()=>{
+  navigator.clipboard?.writeText(document.getElementById('api-code').textContent);
+  document.getElementById('copy-api').textContent='Copied';
+  setTimeout(()=>document.getElementById('copy-api').textContent='Copy Endpoints',1500);
+};
+})();
+</script>
+</body>
+</html>
