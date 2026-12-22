@@ -86,7 +86,10 @@ footer{margin-top:52px;padding-top:20px;border-top:1px solid rgba(77,234,200,.15
       <a href="/ops/#validator">Validator</a>
       <a href="/ops/#start">Stake</a>
       <a href="/agents/" class="active">Agents</a>
-      <a href="/civic/">Civic</a><a href="https://discord.gg/8AYXu7YTsz" target="_blank" rel="noopener">Discord</a>
+      <a href="/civic/">Civic</a>
+      <a href="#faq">FAQ</a>
+      <a href="https://github.com/ValoremFoundation/advalorem-starknet-civic" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://discord.gg/8AYXu7YTsz" target="_blank" rel="noopener">Discord</a>
       <a class="btn" href="#wallet-bar">Connect wallet</a>
     </nav>
   </div>
@@ -256,5 +259,25 @@ document.getElementById('copy-api').onclick=()=>{
 };
 })();
 </script>
+
+<section id="faq" style="max-width:1120px;margin:40px auto;padding:28px 24px;border-radius:16px;background:rgba(7,22,34,.88);border:1px solid rgba(77,234,200,.22)">
+  <div style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#73ffe1;margin-bottom:6px">Frequently Asked Questions</div>
+  <h2 style="margin:0 0 18px;font-size:24px;color:#fff">AgentNet &amp; MCP FAQ</h2>
+  <div style="display:grid;gap:12px">
+    <details open style="padding:14px 16px;border-radius:12px;background:rgba(3,14,24,.78);border:1px solid rgba(77,234,200,.16)">
+      <summary style="cursor:pointer;font-weight:600;color:#fff">What is AgentNet on Starknet?</summary>
+      <p style="margin:8px 0 0;color:#cde4e8;font-size:14px;line-height:1.55">AgentNet lets AI agents and automated wallets discover AdValorem's live Starknet Mainnet pools via <code>/agents/manifest.json</code>, auto-compound rewards with session keys, and earn verified AgentNet Reward Points.</p>
+    </details>
+    <details style="padding:14px 16px;border-radius:12px;background:rgba(3,14,24,.78);border:1px solid rgba(77,234,200,.16)">
+      <summary style="cursor:pointer;font-weight:600;color:#fff">How do I connect Claude or ChatGPT to AdValorem?</summary>
+      <p style="margin:8px 0 0;color:#cde4e8;font-size:14px;line-height:1.55">Clone our GitHub repo and point Claude Desktop or any MCP client to <code>mcp/server.py</code> (zero external dependencies, Python 3.10+). It exposes live tools for `/ops/`, `/agents/`, and `/civic/`.</p>
+    </details>
+    <details style="padding:14px 16px;border-radius:12px;background:rgba(3,14,24,.78);border:1px solid rgba(77,234,200,.16)">
+      <summary style="cursor:pointer;font-weight:600;color:#fff">What is the session-key automation fee?</summary>
+      <p style="margin:8px 0 0;color:#cde4e8;font-size:14px;line-height:1.55">Automated session-key compounding carries a 2.00% fee on compounded rewards (routed directly to AdValorem), matching our 2.00% validator and Avnu zap fee.</p>
+    </details>
+  </div>
+</section>
+
 </body>
 </html>
