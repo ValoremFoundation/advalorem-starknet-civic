@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "advalorem-starknet": {
+      "command": "python3",
+      "args": ["/path/to/advalorem-starknet-civic/mcp/server.py"]
+    }
+  }
+}
