@@ -136,7 +136,7 @@ footer{margin-top:44px;padding-top:20px;border-top:1px solid rgba(77,234,200,.15
       <div class="box"><span class="kicker" style="color:#73ffe1">VALIDATOR SELF-STAKE</span><div class="num">81,200 STRK</div><p>100% Epoch Success · SN_MAIN</p></div>
       <div class="box"><span class="kicker" style="color:#73ffe1">LIVE POOL DELEGATED</span><div class="num" id="dash-staked">2,015 STRK</div><p id="dash-staked-sub">Live Mainnet Pool · ~5.88% Net APR</p></div>
       <div class="box"><span class="kicker" style="color:#f0c475">UNCLAIMED YIELD</span><div class="num" id="dash-yield" style="color:#f0c475">21.24 STRK</div><p>Live Mainnet Rewards Accruing</p></div>
-      <div class="box"><span class="kicker" style="color:#b7aeff">ADVALOREM CIVIC VAULT</span><div class="num" style="color:#b7aeff">MAINNET LIVE</div><p><a href="https://voyager.online/contract/0x0000103066c722681928a9202945328bce8ebe69e52dab7fb33235788e7b3859" target="_blank" rel="noopener" style="color:#73ffe1">SN_MAIN Live ↗</a> · 180d Cliff + Auto-Mint NFT</p></div>
+      <div class="box"><span class="kicker" style="color:#b7aeff">ADVALOREM CIVIC VAULT</span><div class="num" style="color:#b7aeff">MAINNET LIVE</div><p><a href="https://voyager.online/contract/0x07ec2dfad6cfd44154c31a512f471a8408f93e6b29923bde10f56463ab16e6d2" target="_blank" rel="noopener" style="color:#73ffe1">SN_MAIN Live ↗</a> · 180d Cliff + Auto-Mint NFT</p></div>
     </div>
 
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px">
@@ -285,7 +285,7 @@ footer{margin-top:44px;padding-top:20px;border-top:1px solid rgba(77,234,200,.15
         <h3>avSTRK (Civic STRK Vault)</h3>
         <div class="num">~5.88% Net APR</div>
         <div class="sub">180d Cliff · 2.00% Fee · Auto-Mints NFT</div>
-        <p style="margin-top:6px">Deposit STRK directly into AdValorem's live Mainnet STRK Civic Vault to mint your Stakeholder NFT now. <a href="https://voyager.online/contract/0x0000103066c722681928a9202945328bce8ebe69e52dab7fb33235788e7b3859" target="_blank" rel="noopener" style="color:#73ffe1">Voyager ↗</a></p>
+        <p style="margin-top:6px">Deposit STRK directly into AdValorem's live Mainnet STRK Civic Vault to mint your Stakeholder NFT now. <a href="https://voyager.online/contract/0x07ec2dfad6cfd44154c31a512f471a8408f93e6b29923bde10f56463ab16e6d2" target="_blank" rel="noopener" style="color:#73ffe1">Voyager ↗</a></p>
         <div style="display:flex;gap:8px;margin-top:10px">
           <input id="amt-avSTRK" type="number" min="0.1" step="1" value="1" style="width:92px;padding:8px 10px;border-radius:8px;border:1px solid rgba(77,234,200,.45);background:#04121f;color:#fff;font-size:13px" />
           <button id="btn-avSTRK" disabled onclick="window.mintCivicVaultNft('avSTRK')" style="flex:1;padding:8px 12px;border-radius:8px;border:0;background:linear-gradient(135deg,#2dd4bf,#38bdf8);color:#03111c;font-weight:800;cursor:pointer;font-size:13px">Deposit STRK &amp; Mint NFT</button>
@@ -819,10 +819,10 @@ document.addEventListener('click',e=>{
 
 <script>
 window.CIVIC_V2_VAULTS = {
-  avSTRK:       { vault: '0x0000103066c722681928a9202945328bce8ebe69e52dab7fb33235788e7b3859', asset: '0x04718f5a0fc34cc1af16a1cdee98ffb20c31f5cd61d6ab07201858f4287c938d', decimals: 18, poolId: 1, sym: 'STRK' },
+  avSTRK:       { vault: '0x07ec2dfad6cfd44154c31a512f471a8408f93e6b29923bde10f56463ab16e6d2', asset: '0x04718f5a0fc34cc1af16a1cdee98ffb20c31f5cd61d6ab07201858f4287c938d', decimals: 18, poolId: 1, sym: 'STRK' },
   avUSTBL:      { vault: '0x02b598ce324fe41535bd42b35d8d7b7a0cba1159fb86c59033569bf22e3ae9ad', asset: '0x020ff2f6021ada9edbceaf31b96f9f67b746662a6e6b2bc9d30c0d3e290a71f6', decimals: 6, poolId: 1, sym: 'USTBL' },
-  avRealEstate: { vault: '0x0000103066c722681928a9202945328bce8ebe69e52dab7fb33235788e7b3859', asset: '0x04718f5a0fc34cc1af16a1cdee98ffb20c31f5cd61d6ab07201858f4287c938d', decimals: 18, poolId: 2, sym: 'STRK' },
-  avCarbon:     { vault: '0x0000103066c722681928a9202945328bce8ebe69e52dab7fb33235788e7b3859', asset: '0x04718f5a0fc34cc1af16a1cdee98ffb20c31f5cd61d6ab07201858f4287c938d', decimals: 18, poolId: 3, sym: 'STRK' }
+  avRealEstate: { vault: '0x07ec2dfad6cfd44154c31a512f471a8408f93e6b29923bde10f56463ab16e6d2', asset: '0x04718f5a0fc34cc1af16a1cdee98ffb20c31f5cd61d6ab07201858f4287c938d', decimals: 18, poolId: 2, sym: 'STRK' },
+  avCarbon:     { vault: '0x07ec2dfad6cfd44154c31a512f471a8408f93e6b29923bde10f56463ab16e6d2', asset: '0x04718f5a0fc34cc1af16a1cdee98ffb20c31f5cd61d6ab07201858f4287c938d', decimals: 18, poolId: 3, sym: 'STRK' }
 };
 window.mintCivicVaultNft = async function(key) {
   const cfg = window.CIVIC_V2_VAULTS[key];

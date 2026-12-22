@@ -31,8 +31,8 @@ CIVIC_VAULTS = {
             "asset": "STRK",
             "cliff_days": 180,
             "fee_bps": 200,
-            "address": "0x0000103066c722681928a9202945328bce8ebe69e52dab7fb33235788e7b3859",
-            "voyager": "https://voyager.online/contract/0x0000103066c722681928a9202945328bce8ebe69e52dab7fb33235788e7b3859"
+            "address": "0x07ec2dfad6cfd44154c31a512f471a8408f93e6b29923bde10f56463ab16e6d2",
+            "voyager": "https://voyager.online/contract/0x07ec2dfad6cfd44154c31a512f471a8408f93e6b29923bde10f56463ab16e6d2"
         },
         {
             "name": "avUSTBL (Spiko US T-Bills v2)",
