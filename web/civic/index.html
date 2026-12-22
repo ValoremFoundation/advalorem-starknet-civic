@@ -891,6 +891,11 @@ window.mintCivicVaultNft = async function(key) {
     }
     const btn = document.getElementById('btn-' + key);
     if (btn) { btn.disabled = true; btn.style.opacity = '0.5'; btn.style.cursor = 'default'; btn.textContent = 'NFT Minted ✓ (1 per deposit)'; }
+    window.__mintedVaults = window.__mintedVaults || {}; window.__mintedVaults[key] = true;
+    if (window.__mintedVaults.avSTRK && window.__mintedVaults.avRealEstate && window.__mintedVaults.avCarbon) {
+      const fb = document.getElementById('loh-open-nft-modal-btn');
+      if (fb) { fb.classList.remove('civic-nft-flash'); fb.style.opacity = '0.65'; fb.textContent = 'All Stakeholder NFTs Minted ✓'; }
+    }
     if (st) st.innerHTML = txHash
       ? 'NFT Minted (1-to-1 with deposit): <a href="https://voyager.online/tx/' + txHash + '" target="_blank" rel="noopener" style="color:#73ffe1">' + txHash.slice(0,12) + '… ↗</a>'
       : 'NFT Minted ✓';
