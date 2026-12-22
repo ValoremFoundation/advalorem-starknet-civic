@@ -95,8 +95,8 @@ footer{margin-top:44px;padding-top:20px;border-top:1px solid rgba(77,234,200,.15
 <div class="wrap">
   <section>
     <span class="pill">THE HERO PROTOCOL · ADVALOREM HERO CIVIC STACK · SN_MAIN</span>
-    <h1>Cryptographic Public Finance.<br>Transparent Civic Pools.</h1>
-    <p class="lead">Transparent, time-locked Starknet civic pools that earn yield and pay out only on verified milestones — designed to offset local property &amp; school taxes.</p>
+    <h1>RWA-Backed Citizen UBI.<br>Own Productive Shares. Stream Perpetual Yield.</h1>
+    <p class="lead">Like SpaceX employee equity or a Sovereign Wealth Fund—on-chain. Lock productive RWAs and staking assets so principal stays intact forever while 98% of yield streams continuously as Citizen UBI, local scholarships, and tax offsets.</p>
     <div class="btns" id="wallet-bar">
       <button id="c-ready">Connect Ready X</button>
       <button class="sec" id="c-bramble">Connect Bramble (PQ)</button>
@@ -104,6 +104,37 @@ footer{margin-top:44px;padding-top:20px;border-top:1px solid rgba(77,234,200,.15
       <button class="sec" id="c-okx">Connect OKX</button>
       <button class="sec" id="c-keplr">Connect Keplr</button>
     </div>
+    <!-- 3-Step RWA-Backed Citizen UBI Flow + Interactive Calculator -->
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:20px">
+      <div class="box" style="padding:14px 16px;border-color:rgba(77,234,200,.35)">
+        <span class="kicker" style="color:#73ffe1">STEP 1 · PRINCIPAL LOCKED</span>
+        <strong style="display:block;font-size:15px;color:#fff;margin-bottom:4px">Lock Productive Shares</strong>
+        <span style="font-size:12.5px;color:#cde4e8">Deposit into <code>avSTRK</code>, <code>avUSTBL</code>, <code>avRealEstate</code>, <code>avCarbon</code>, or Track B Corporate Equity with IPO cliffs &amp; anti-whale caps.</span>
+      </div>
+      <div class="box" style="padding:14px 16px;border-color:rgba(139,124,255,.4)">
+        <span class="kicker" style="color:#b7aeff">STEP 2 · CITIZEN EQUITY</span>
+        <strong style="display:block;font-size:15px;color:#fff;margin-bottom:4px">Hold Your avCIVIC NFT</strong>
+        <span style="font-size:12.5px;color:#cde4e8">Receive 1 portable ERC-721 Stakeholder NFT per deposit. Reallocate across causes anytime or trade on Element with 2% royalty.</span>
+      </div>
+      <div class="box" style="padding:14px 16px;border-color:rgba(77,234,200,.35)">
+        <span class="kicker" style="color:#73ffe1">STEP 3 · PERPETUAL DIVIDENDS</span>
+        <strong style="display:block;font-size:15px;color:#fff;margin-bottom:4px">Stream Citizen UBI</strong>
+        <span style="font-size:12.5px;color:#cde4e8">98% of recurring yield streams to fund local UBI, scholarships, or tax offsets—without ever selling the underlying shares.</span>
+      </div>
+    </div>
+
+    <div style="margin-top:14px;padding:16px 18px;border-radius:14px;background:rgba(3,14,24,.9);border:1px solid rgba(77,234,200,.28);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px">
+      <div style="flex:1;min-width:220px">
+        <div style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#73ffe1;margin-bottom:4px">Interactive Citizen UBI Calculator (~5.88% Net Yield)</div>
+        <label style="font-size:13px;color:#cde4e8">Locked RWA Endowment: <strong id="ubi-pool-lbl" style="color:#fff">$10,000,000</strong></label>
+        <input id="ubi-slider" type="range" min="1" max="100" value="10" oninput="const m=Number(this.value),yr=Math.round(m*1e6*0.0588),mo=Math.round(yr/12/100);document.getElementById('ubi-pool-lbl').textContent='$'+(m*1e6).toLocaleString();document.getElementById('ubi-yr-val').textContent='$'+yr.toLocaleString()+'/yr';document.getElementById('ubi-mo-val').textContent='$'+mo.toLocaleString()+'/mo';" style="width:100%;margin-top:6px;accent-color:#4deac8" />
+      </div>
+      <div style="display:flex;gap:18px;flex-wrap:wrap">
+        <div><div style="font-size:11px;color:#99bcc4">Perpetual Annual UBI</div><div id="ubi-yr-val" style="font-size:20px;font-weight:800;color:#73ffe1;font-family:var(--mono)">$588,000/yr</div></div>
+        <div><div style="font-size:11px;color:#99bcc4">Per Household (100 Homes)</div><div id="ubi-mo-val" style="font-size:20px;font-weight:800;color:#b7aeff;font-family:var(--mono)">$490/mo</div></div>
+      </div>
+    </div>
+
     <pre id="w-status">WALLET: Connect a Starknet wallet to interact with Civic Pools or model a new municipal vault.</pre>
   </section>
 
