@@ -35,3 +35,13 @@ STEP 3 — DELIVERABLE & GUARDRAILS:
 - Keep all claims factual, non-partisan, and verifiable on-chain.
 - Require human approval before submitting external forms, PRs, emails, or DMs unless auto-send is explicitly enabled. Direct onboarding inquiries to info@advalorem.io.
 ```
+
+
+## Outbound Lane: Manyreach via Mallow on EC2 (Schedule 02)
+
+- **Campaign Lane:** `AdValorem Starknet Validator & MCP Outreach` (tenant `advalorem-outreach-prod`)
+- **Suppression Gate:** Check `suppression_list.json` (`{"domains":["advalorem.io"],"emails":[]}`) before any outbound action. Never fabricate emails.
+- **Email Routing:** Push verified email leads from `outreach_queue_02.json` into the Manyreach lane (under 110 words, plain English, linking to `https://starknet.advalorem.io/ops/` and `info@advalorem.io`).
+- **Social-Only Leads:** Keep leads with only public X/Discord handles (no verified email) in `PENDING_ONE_CLICK` rather than pushing to Manyreach.
+- **Public Directories:** `send_allowed=true` for public MCP directory submissions (`community-tools`, Smithery, Glama, PulseMCP, mcp.so).
+- **Primary Starknet Mainnet RPC:** `https://starknet-rpc.publicnode.com` (Blast is sunset).
