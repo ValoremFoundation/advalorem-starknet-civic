@@ -47,3 +47,19 @@ Add `mcp/claude_desktop_config.json` to your Claude Desktop or MCP-compatible cl
 | **`avCarbon`** | Mainnet `USDC` | 180d cliff · 15% cap | [`0x0634ad87ebb91780c9528afaf94ad5c12f4080bf070739a6ea565f93d80d3a97`](https://voyager.online/contract/0x0634ad87ebb91780c9528afaf94ad5c12f4080bf070739a6ea565f93d80d3a97) |
 
 - **v3 Full-Marketplace ERC-721 + ERC-2981 (2% Royalty) Civic Vault:** [`0x06aaa81537184221df25fa0a47a048e3d3c85adbea3346642179e7e8b7f12bb5`](https://voyager.online/contract/0x06aaa81537184221df25fa0a47a048e3d3c85adbea3346642179e7e8b7f12bb5) (Class: `0x6fc1c524c9960d391b581675e56d54f57205eabe2c65cd8ef2d7c3723ec75e2` · SRC5 + ERC-721Metadata + `Transfer`/`Approval` events for Element, Pyramid, Flex, Unframed, Ready X, Braavos, Voyager)
+
+
+### MCP Server v2.1.0 (`mcp/server.py` — 9 Live Tools)
+
+Zero-dependency Python 3.10+ stdio MCP server compatible with Claude Desktop, ChatGPT, Qwen, and AgentNet:
+1. `get_site_navigation_and_urls`
+2. `get_advalorem_manifest`
+3. `get_pool_stake_and_rewards`
+4. `get_wallet_token_balances`
+5. `get_avnu_zap_quote`
+6. `get_agentnet_reward_ledger`
+7. `get_civic_vaults`
+8. `get_track_b_corporate_ubi_brief`
+9. `get_faq`
+
+- **Validator Self-Stake:** `175,200 STRK` on Starknet Mainnet (`SN_MAIN`), 5 live pools (`STRK`, `WBTC`, `tBTC`, `LBTC`, `SolvBTC`) at a flat `2.00%` fee.

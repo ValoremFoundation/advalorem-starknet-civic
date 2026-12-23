@@ -1,6 +1,6 @@
 {
   "name": "AdValorem AgentNet \u00d7 Starknet Autonomous Staking Hub",
-  "version": "1.0.0",
+  "version": "2.1.0",
   "network": "SN_MAIN",
   "validator_owner": "0x039f301ea4c44c3fa15c23aa41a49a57ad6f406cd8422b69752f0611c84ff54e",
   "staking_contract": "0x00ca1702e64c81d9a07b86bd2c540188d92a2c73cf5cc0e508d949015e7e84a7",
@@ -32,5 +32,23 @@
       "session_key_autocompound"
     ]
   },
-  "advalorem_civic_vault": "0x0000103066c722681928a9202945328bce8ebe69e52dab7fb33235788e7b3859"
+  "advalorem_civic_vault": "0x0000103066c722681928a9202945328bce8ebe69e52dab7fb33235788e7b3859",
+  "self_stake_strk": 175200,
+  "civic_v3_contract": "0x06aaa81537184221df25fa0a47a048e3d3c85adbea3346642179e7e8b7f12bb5",
+  "mcp_server": {
+    "version": "2.1.0",
+    "repo": "https://github.com/ValoremFoundation/advalorem-starknet-civic",
+    "tools_count": 9,
+    "tools": [
+      "get_site_navigation_and_urls",
+      "get_advalorem_manifest",
+      "get_pool_stake_and_rewards",
+      "get_wallet_token_balances",
+      "get_avnu_zap_quote",
+      "get_agentnet_reward_ledger",
+      "get_civic_vaults",
+      "get_track_b_corporate_ubi_brief",
+      "get_faq"
+    ]
+  }
 }
