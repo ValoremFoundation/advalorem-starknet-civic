@@ -492,7 +492,7 @@ body[data-f3974-owner="yes"] #owner #sn318-review{display:inline-block!important
 </div>
 <div class="owner-more"><div class="grid">
 <div class="panel"><span class="panel-kicker">03 / Delegation</span><h3>Commission &amp; pool</h3><label for="sn318-commission">Commission (%)</label><input id="sn318-commission" max="100" min="0" step="0.01" type="number" value="2"/><div class="button-line"><button disabled="" id="sn318-commission-review">Review commission</button><button disabled="" id="sn318-pool-open">Open STRK pool</button><button disabled="" id="sn318-btc-wbtc">Open WBTC pool</button><button disabled="" id="sn318-btc-tbtc">Open tBTC pool</button><button disabled="" id="sn318-btc-lbtc">Open LBTC pool</button><button disabled="" id="sn318-btc-solvbtc">Open SolvBTC pool</button></div><pre id="sn318-delegation">Requires registered stake and verified deployed contract.</pre></div>
-<div class="panel"><span class="panel-kicker">04 / Capital</span><h3>Stake &amp; permissions</h3><label for="sn318-extra">Additional STRK</label><input id="sn318-extra" inputmode="decimal" type="text" value="100"/><div class="button-line"><button disabled="" id="sn318-add">Increase stake</button><button class="secondary" disabled="" id="sn318-revoke">Revoke allowance</button><button class="secondary" disabled="" id="sn318-exit">Validator exit</button></div><pre id="sn318-capital">Validator exit is not a test transfer. It requires verified stake and a separate authorization workflow.</pre></div>
+<div class="panel"><span class="panel-kicker">04 / Capital</span><h3>Stake &amp; permissions</h3><label for="sn318-extra">Additional STRK</label><input id="sn318-extra" inputmode="decimal" type="text" value="100"/><div class="button-line"><button disabled="" id="sn318-add">Increase stake</button><button class="secondary" disabled="" id="sn318-revoke">Revoke allowance</button><button class="secondary" disabled="" id="sn318-exit">Validator exit</button><button class="secondary" id="sn318-owner-claim" type="button">Claim Validator Rewards</button></div><pre id="sn318-capital">Validator exit is not a test transfer. It requires verified stake and a separate authorization workflow.</pre></div>
 <div class="panel"><span class="panel-kicker">05 / Records</span><h3>Check a transaction</h3><label for="sn318-hash">Wallet transaction hash</label><input id="sn318-hash" placeholder="0x…" spellcheck="false"/><button id="sn318-receipt">Verify receipt</button><pre id="sn318-tx">No receipt checked.</pre></div>
 <div class="panel"><span class="panel-kicker">06 / Reliability</span><h3>Attestations &amp; signing</h3><p>Mainnet liveness requires its own verified signer and attester. Sepolia health is not a mainnet guarantee.</p><pre id="sn318-signer">Signer: active (127.0.0.1:18774 · mainnet)
 Attester: active (F316 · SN_MAIN)
@@ -1527,6 +1527,7 @@ function renderDelegator(){
       <button id="f419-enter" type="button" style="background:#54e0c8;color:#05292d;border:0;border-radius:8px;padding:10px 16px;font-weight:700;cursor:pointer">Delegate STRK (ONLY if NEW)</button>
       <button id="f419-add" type="button" style="background:#164854;color:#e4f4f6;border:1px solid #3c747a;border-radius:8px;padding:10px 16px;font-weight:700;cursor:pointer">Add to Existing Stake</button>
       <button id="f419-claim" type="button" style="background:#0d2936;color:#7ee0d2;border:1px solid #2f6c74;border-radius:8px;padding:10px 16px;font-weight:700;cursor:pointer">Claim Rewards</button>
+      <button id="f419-unstake" type="button" style="background:#26121b;color:#fca5a5;border:1px solid #7f1d1d;border-radius:8px;padding:10px 16px;font-weight:700;cursor:pointer">Unstake (Exit Intent)</button>
     </div>
     <pre id="f419-status" style="margin-top:10px;padding:10px;border-radius:8px;background:#06151d;color:#9ec5ce;font-size:12px;white-space:pre-wrap">Enter an amount and click Delegate STRK (ONLY if NEW) to approve and stake with Ready X.</pre>
   `;
@@ -1804,5 +1805,50 @@ setTimeout(inject,900);
     </details>
   </div>
 </section>
+
+
+<script>
+(function(){
+  const POOL = '0x03db230b2fa1826e8cedfe02597faeffd9a3af763d2c3b894c38a4fb01480671';
+  const STAKING = '0x00ca1702e64c81d9a07b86bd2c540188d92a2c73cf5cd0e508d9450159876158';
+  const getW = () => window.__opsWallet || window.starknet_argentX || window.starknet_braavos || window.starknet;
+
+  const uBtn = document.getElementById('f419-unstake');
+  if (uBtn) {
+    uBtn.addEventListener('click', async () => {
+      const st = document.getElementById('f419-status');
+      const w = getW();
+      if (!w) { if (st) st.textContent = 'Connect a Starknet wallet first.'; return; }
+      try {
+        if (w.enable) await w.enable({ starknetVersion: 'v5' }).catch(() => {});
+        const val = parseFloat(document.getElementById('f419-amt')?.value || '0');
+        if (!val || val <= 0) { if (st) st.textContent = 'Enter a STRK amount above to unstake.'; return; }
+        const amt = (BigInt(Math.round(val * 1e6)) * (10n ** 12n)).toString();
+        const call = { contractAddress: POOL, entrypoint: 'exit_delegation_pool_intent', calldata: [amt] };
+        if (st) st.textContent = 'Approve Unstake (Exit Intent) for ' + val + ' STRK in your wallet...';
+        const res = w.account?.execute ? await w.account.execute([call]) : await w.request({ type: 'wallet_addInvokeTransaction', params: { calls: [{ contract_address: call.contractAddress, entry_point: call.entrypoint, calldata: call.calldata }] } });
+        if (st) st.textContent = 'Unstake intent submitted: ' + (res?.transaction_hash || 'OK');
+      } catch (e) { if (st) st.textContent = 'Unstake failed: ' + (e?.message || e); }
+    });
+  }
+
+  const oBtn = document.getElementById('sn318-owner-claim');
+  if (oBtn) {
+    oBtn.addEventListener('click', async () => {
+      const cap = document.getElementById('sn318-capital');
+      const w = getW();
+      if (!w) { if (cap) cap.textContent = 'Connect Owner wallet first.'; return; }
+      try {
+        if (w.enable) await w.enable({ starknetVersion: 'v5' }).catch(() => {});
+        const addr = String(w.account?.address || w.selectedAddress || '');
+        const call = { contractAddress: STAKING, entrypoint: 'claim_rewards', calldata: [addr] };
+        if (cap) cap.textContent = 'Approve Claim Validator Rewards in Owner wallet...';
+        const res = w.account?.execute ? await w.account.execute([call]) : await w.request({ type: 'wallet_addInvokeTransaction', params: { calls: [{ contract_address: call.contractAddress, entry_point: call.entrypoint, calldata: call.calldata }] } });
+        if (cap) cap.textContent = 'Validator rewards claimed: ' + (res?.transaction_hash || 'OK');
+      } catch (e) { if (cap) cap.textContent = 'Claim failed: ' + (e?.message || e); }
+    });
+  }
+})();
+</script>
 
 </body></html>
