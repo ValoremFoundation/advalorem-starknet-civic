@@ -27,6 +27,8 @@ from typing import Any
 
 RPC_URL = os.environ.get("STARKNET_RPC_URL", "https://starknet-rpc.publicnode.com")
 STAKING_CONTRACT = "0x00ca1702e64c81d9a07b86bd2c540188d92a2c73cf5cc0e508d949015e7e84a7"
+STRK_TOKEN = "0x04718f5a0fc34cc1af16a1cdee98ffb20c31f5cd61d6ab07201858f4287c938d"
+BALANCE_OF_SELECTOR = "0x02e4263afad30923c891518314c3c95dbe830a16874e8abc5777a9a20b54c76e"
 ADVALOREM_VALIDATOR = "0x039f301ea4c44c3fa15c23aa41a49a57ad6f406cd8422b69752f0611c84ff54e"
 ADVALOREM_COMMISSION_BPS = 200  # 2.00%
 ESTIMATED_GROSS_APR = 0.06      # ~6.00% gross STRK staking APR
@@ -49,6 +51,30 @@ def rpc_call(method: str, params: list[Any] | dict[str, Any], timeout: int = 25)
     if "error" in data:
         raise RuntimeError(f"RPC error ({method}): {data['error']}")
     return data["result"]
+
+
+def fetch_strk_balance(addr_hex: str) -> float:
+    """Query live unstaked (idle) STRK ERC-20 balance via starknet_call balanceOf."""
+    try:
+        res = rpc_call(
+            "starknet_call",
+            [
+                {
+                    "contract_address": STRK_TOKEN,
+                    "entry_point_selector": BALANCE_OF_SELECTOR,
+                    "calldata": [addr_hex],
+                },
+                "latest",
+            ],
+            timeout=10,
+        )
+        if isinstance(res, list) and len(res) >= 2:
+            low = int(res[0], 16)
+            high = int(res[1], 16)
+            return round(((high << 128) + low) / 1e18, 2)
+    except Exception:
+        pass
+    return 0.0
 
 
 def resolve_starknet_id(addr_hex: str) -> str:
@@ -83,6 +109,7 @@ def init_db(db_path: Path) -> sqlite3.Connection:
             commission_bps INTEGER DEFAULT 500,
             pool_address TEXT DEFAULT '',
             event_count INTEGER DEFAULT 0,
+            idle_strk REAL DEFAULT 0,
             last_block INTEGER DEFAULT 0,
             updated_at INTEGER DEFAULT 0
         )
@@ -96,6 +123,7 @@ def init_db(db_path: Path) -> sqlite3.Connection:
             pool_address TEXT DEFAULT '',
             validator_address TEXT DEFAULT '',
             estimated_strk REAL DEFAULT 0,
+            idle_strk REAL DEFAULT 0,
             current_commission_bps INTEGER DEFAULT 500,
             annual_savings_strk REAL DEFAULT 0,
             last_block INTEGER DEFAULT 0,
@@ -103,6 +131,12 @@ def init_db(db_path: Path) -> sqlite3.Connection:
         )
         """
     )
+    # Safe schema migration for existing DBs
+    for tbl in ("validators", "delegators"):
+        try:
+            conn.execute(f"ALTER TABLE {tbl} ADD COLUMN idle_strk REAL DEFAULT 0")
+        except sqlite3.OperationalError:
+            pass
     conn.commit()
     return conn
 
@@ -156,7 +190,7 @@ def parse_and_store(conn: sqlite3.Connection, events: list[dict[str, Any]], reso
         # If event has a 3rd key that looks like a delegator/pool address, record it
         if len(keys) >= 3:
             second = norm_hex(keys[2])
-            if second != actor and second != "0x" + "0" * 64:
+            if second != actor and second != STRK_TOKEN and second != "0x" + "0" * 64:
                 # Extract approximate STRK amount from data[0] if present (18 decimals)
                 est_strk = 0.0
                 if data:
@@ -179,21 +213,25 @@ def parse_and_store(conn: sqlite3.Connection, events: list[dict[str, Any]], reso
                         "last_block": blk,
                     }
 
-    # Resolve .stark domains for top 25 validators and top 25 delegators (fast & respectful)
-    if resolve_ids:
-        for v in list(validators.values())[:25]:
+    # Resolve .stark domains and live idle STRK balances for top validators and delegators
+    for v in sorted(validators.values(), key=lambda x: x["event_count"], reverse=True)[:40]:
+        v["idle_strk"] = fetch_strk_balance(v["staker_address"])
+        if resolve_ids:
             v["stark_domain"] = resolve_starknet_id(v["staker_address"])
-        for d in sorted(delegators.values(), key=lambda x: x["estimated_strk"], reverse=True)[:25]:
+    for d in sorted(delegators.values(), key=lambda x: x["estimated_strk"], reverse=True)[:40]:
+        d["idle_strk"] = fetch_strk_balance(d["wallet_address"])
+        if resolve_ids:
             d["stark_domain"] = resolve_starknet_id(d["wallet_address"])
 
     for v in validators.values():
         conn.execute(
             """
-            INSERT INTO validators (staker_address, stark_domain, commission_bps, pool_address, event_count, last_block, updated_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO validators (staker_address, stark_domain, commission_bps, pool_address, event_count, idle_strk, last_block, updated_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(staker_address) DO UPDATE SET
                 stark_domain=CASE WHEN excluded.stark_domain != '' THEN excluded.stark_domain ELSE validators.stark_domain END,
                 event_count=validators.event_count + excluded.event_count,
+                idle_strk=CASE WHEN excluded.idle_strk > 0 THEN excluded.idle_strk ELSE validators.idle_strk END,
                 last_block=MAX(validators.last_block, excluded.last_block),
                 updated_at=excluded.updated_at
             """,
@@ -203,6 +241,7 @@ def parse_and_store(conn: sqlite3.Connection, events: list[dict[str, Any]], reso
                 v["commission_bps"],
                 v["pool_address"],
                 v["event_count"],
+                v.get("idle_strk", 0.0),
                 v["last_block"],
                 now,
             ),
@@ -211,11 +250,12 @@ def parse_and_store(conn: sqlite3.Connection, events: list[dict[str, Any]], reso
     for d in delegators.values():
         conn.execute(
             """
-            INSERT INTO delegators (wallet_address, stark_domain, pool_address, validator_address, estimated_strk, current_commission_bps, annual_savings_strk, last_block, updated_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO delegators (wallet_address, stark_domain, pool_address, validator_address, estimated_strk, idle_strk, current_commission_bps, annual_savings_strk, last_block, updated_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(wallet_address) DO UPDATE SET
                 stark_domain=CASE WHEN excluded.stark_domain != '' THEN excluded.stark_domain ELSE delegators.stark_domain END,
                 estimated_strk=MAX(delegators.estimated_strk, excluded.estimated_strk),
+                idle_strk=CASE WHEN excluded.idle_strk > 0 THEN excluded.idle_strk ELSE delegators.idle_strk END,
                 annual_savings_strk=MAX(delegators.annual_savings_strk, excluded.annual_savings_strk),
                 last_block=MAX(delegators.last_block, excluded.last_block),
                 updated_at=excluded.updated_at
@@ -226,6 +266,7 @@ def parse_and_store(conn: sqlite3.Connection, events: list[dict[str, Any]], reso
                 d["pool_address"],
                 d["validator_address"],
                 d["estimated_strk"],
+                d.get("idle_strk", 0.0),
                 d["current_commission_bps"],
                 d["annual_savings_strk"],
                 d["last_block"],
@@ -243,10 +284,10 @@ def export_reports(conn: sqlite3.Connection, out_dir: Path, from_block: int, to_
 
     rows = conn.execute(
         """
-        SELECT wallet_address, stark_domain, validator_address, estimated_strk, current_commission_bps, annual_savings_strk, last_block
+        SELECT wallet_address, stark_domain, validator_address, estimated_strk, idle_strk, current_commission_bps, annual_savings_strk, last_block
         FROM delegators
         WHERE validator_address != ?
-        ORDER BY estimated_strk DESC, last_block DESC
+        ORDER BY (estimated_strk + idle_strk) DESC, last_block DESC
         LIMIT 200
         """,
         (ADVALOREM_VALIDATOR,),
@@ -254,20 +295,21 @@ def export_reports(conn: sqlite3.Connection, out_dir: Path, from_block: int, to_
 
     with csv_path.open("w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
-        w.writerow(["wallet_address", "stark_domain", "current_validator", "estimated_strk", "current_commission_pct", "est_annual_savings_strk", "last_block", "referral_url"])
+        w.writerow(["wallet_address", "stark_domain", "current_validator", "staked_strk", "idle_strk", "current_commission_pct", "est_annual_savings_strk", "last_block", "referral_url"])
         for r in rows:
             ref_tag = r[1] if r[1] else r[0][:10]
-            w.writerow([r[0], r[1], r[2], r[3], f"{r[4]/100:.2f}%", r[5], r[6], f"https://starknet.advalorem.io/trade/?ref={ref_tag}"])
+            w.writerow([r[0], r[1], r[2], r[3], r[4], f"{r[5]/100:.2f}%", r[6], r[7], f"https://starknet.advalorem.io/trade/?ref={ref_tag}"])
 
     val_rows = conn.execute(
         """
         SELECT v.staker_address, v.stark_domain, v.commission_bps, v.event_count, v.last_block,
                COUNT(d.wallet_address) AS delegator_count,
-               COALESCE(SUM(d.estimated_strk), 0) AS est_delegated_strk
+               COALESCE(SUM(d.estimated_strk), 0) AS est_delegated_strk,
+               COALESCE(v.idle_strk, 0) + COALESCE(SUM(d.idle_strk), 0) AS total_idle_strk
         FROM validators v
         LEFT JOIN delegators d ON d.validator_address = v.staker_address
         GROUP BY v.staker_address
-        ORDER BY est_delegated_strk DESC, v.event_count DESC
+        ORDER BY (est_delegated_strk + total_idle_strk) DESC, v.event_count DESC
         """
     ).fetchall()
 
@@ -307,6 +349,7 @@ def export_reports(conn: sqlite3.Connection, out_dir: Path, from_block: int, to_
             "uptime_pct": 100.0,
             "self_stake_strk": 175200,
             "delegated_strk": 175200,
+            "idle_strk": 0,
             "delegator_count": 5,
             "events": 999,
             "last_block": to_block,
@@ -327,6 +370,7 @@ def export_reports(conn: sqlite3.Connection, out_dir: Path, from_block: int, to_
                 "uptime_pct": None,
                 "self_stake_strk": None,
                 "delegated_strk": round(float(vr[6] or 0), 2),
+                "idle_strk": round(float(vr[7] or 0), 2),
                 "delegator_count": int(vr[5] or 0),
                 "events": int(vr[3] or 0),
                 "last_block": int(vr[4] or 0),
