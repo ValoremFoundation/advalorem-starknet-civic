@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>AdValorem Starknet · 1-Click Bitcoin Yield Desk (BTCFi)</title>
+<meta name="description" content="Earn ~11% APY on your Bitcoin self-custodially on Starknet. Bridge native BTC, stake WBTC/tBTC/LBTC/SolvBTC at 2.00% fee, and auto-compound rewards back into BTC." />
+<style>
+  :root{--bg:#030b12;--panel:rgba(7,22,34,.88);--border:rgba(240,196,117,.28);--accent:#f0c475;--teal:#4deac8;--text:#eefaff;--muted:#99bcc4;--mono:ui-monospace,SFMono-Regular,Menlo,monospace}
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(circle at 18% 0%,rgba(240,196,117,.14),transparent 42%),radial-gradient(circle at 85% 10%,rgba(45,212,191,.11),transparent 42%),var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,sans-serif;line-height:1.55}
+  header{position:sticky;top:0;z-index:50;backdrop-filter:blur(12px);background:rgba(3,11,18,.84);border-bottom:1px solid rgba(77,234,200,.24)}
+  .hdr{max-width:1120px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff;font-weight:800;font-size:15px}
+  .brand small{display:block;font-size:10.5px;color:var(--accent);font-weight:600;letter-spacing:.08em}
+  nav{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  nav a{color:#cde4e8;text-decoration:none;font-size:13px;font-weight:600}
+  nav a:hover,nav a.active{color:var(--accent)}
+  nav a.btn{padding:8px 14px;border-radius:10px;background:linear-gradient(135deg,#2dd4bf,#38bdf8);color:#03111c;font-weight:800}
+  .wrap{max-width:1120px;margin:0 auto;padding:28px 20px 64px}
+  .pill{display:inline-block;padding:5px 11px;border-radius:999px;border:1px solid rgba(240,196,117,.45);background:rgba(24,18,7,.82);color:#f0c475;font-size:11px;font-family:var(--mono);letter-spacing:.08em;margin-bottom:12px}
+  h1{margin:0 0 10px;font-size:clamp(28px,4vw,42px);line-height:1.12;color:#fff}
+  .lead{max-width:740px;color:#cde4e8;font-size:15px;margin:0 0 24px}
+  .card{padding:22px;border-radius:16px;background:var(--panel);border:1px solid var(--border);box-shadow:0 16px 40px rgba(0,0,0,.35);margin-bottom:18px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:16px}
+  .kicker{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);font-family:var(--mono);margin-bottom:6px}
+  h2{margin:0 0 10px;font-size:21px;color:#fff}
+  .muted{color:var(--muted);font-size:13.5px}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-top:14px}
+  .stat{padding:14px;border-radius:12px;background:rgba(3,14,24,.9);border:1px solid rgba(240,196,117,.22)}
+  .stat small{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+  .stat strong{display:block;font-size:22px;color:#f0c475;font-family:var(--mono);margin-top:4px}
+  a.primary,button.primary{display:inline-flex;align-items:center;justify-content:center;padding:10px 16px;border-radius:10px;border:0;background:linear-gradient(135deg,#f0c475,#fb923c);color:#03111c;font-weight:800;font-size:13.5px;text-decoration:none;cursor:pointer}
+  a.sec{display:inline-flex;align-items:center;justify-content:center;padding:10px 14px;border-radius:10px;border:1px solid rgba(77,234,200,.35);background:rgba(4,18,29,.88);color:#eefaff;font-weight:700;font-size:13px;text-decoration:none}
+  details{padding:14px 16px;border-radius:12px;background:rgba(3,14,24,.78);border:1px solid rgba(77,234,200,.16);margin-bottom:10px}
+  summary{cursor:pointer;font-weight:700;color:#fff}
+  footer{margin-top:36px;padding-top:18px;border-top:1px solid rgba(77,234,200,.2);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted);font-family:var(--mono)}
+</style>
+</head>
+<body>
+<header>
+  <div class="hdr">
+    <a class="brand" href="/ops/"><span>ADVALOREM <small>STARKNET · BITCOIN YIELD DESK</small></span></a>
+    <nav>
+      <a href="/ops/">Stake / Ops</a>
+      <a href="/btc/" class="active">BTC Yield</a>
+      <a href="/perps/">Perps</a>
+      <a href="/trade/">Trade</a>
+      <a href="/agents/">Agents</a>
+      <a href="/civic/">Civic</a>
+      <a class="btn" href="/ops/#start">Connect wallet</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+  <span class="pill">STARKNET BTCFI · 4 LIVE BITCOIN POOLS · 2.00% COMMISSION</span>
+  <h1>Earn ~11% APY on Your Bitcoin.<br>100% Self-Custodial on Starknet.</h1>
+  <p class="lead">Put idle Bitcoin to work without lending it to centralized custodians. Bridge native BTC to Starknet, stake WBTC, tBTC, LBTC, or SolvBTC with AdValorem's 2.00% validator (100% epoch uptime), and optionally auto-compound STRK rewards back into BTC.</p>
+
+  <!-- INTERACTIVE BTC YIELD CALCULATOR -->
+  <section class="card">
+    <span class="kicker">Interactive Bitcoin Yield Calculator · ~11.13% Net APY (Paid in STRK)</span>
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+      <label style="font-size:14px;color:#cde4e8">Your Bitcoin Position: <strong id="btc-lbl" style="color:#fff;font-family:var(--mono)">5.0 BTC</strong> <span id="btc-usd-lbl" style="color:#99bcc4;font-size:12.5px"></span></label>
+      <span id="btc-px-note" style="font-size:12px;color:#73ffe1;font-family:var(--mono)">Fetching live BTC price…</span>
+    </div>
+    <input id="btc-slider" type="range" min="1" max="500" value="50" style="width:100%;margin-top:10px;accent-color:#f0c475" />
+    <div class="stats">
+      <div class="stat"><small>Est. Annual Yield (USD)</small><strong id="btc-yr-usd">$52,868/yr</strong></div>
+      <div class="stat"><small>Est. Monthly Yield (USD)</small><strong id="btc-mo-usd" style="color:#73ffe1">$4,406/mo</strong></div>
+      <div class="stat"><small>Validator Commission</small><strong style="color:#73ffe1">2.00%</strong></div>
+      <div class="stat"><small>Epoch Uptime</small><strong style="color:#eefaff">100%</strong></div>
+    </div>
+  </section>
+
+  <!-- 3-STEP SELF-CUSTODIAL BTCFI FLOW -->
+  <div class="grid">
+    <section class="card">
+      <span class="kicker">Step 1 · Bridge Native Bitcoin</span>
+      <h2>Move BTC to Starknet</h2>
+      <p class="muted">Bridge native BTC from Xverse, Unisat, or EVM WBTC straight to your own Starknet wallet via Layerswap in minutes.</p>
+      <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
+        <a class="primary" href="https://layerswap.io/app/?sourceNetwork=BITCOIN_MAINNET&destNetwork=STARKNET_MAINNET&destAsset=WBTC&refCode=advalorem" target="_blank" rel="noopener">Bridge Native BTC → WBTC ↗</a>
+      </div>
+    </section>
+
+    <section class="card">
+      <span class="kicker">Step 2 · 1-Click Delegate</span>
+      <h2>Stake in 4 Live BTC Pools</h2>
+      <p class="muted">Delegate <strong>WBTC, tBTC, LBTC, or SolvBTC</strong> directly to AdValorem's official Starknet Mainnet pools. Keep 98% of staking rewards; unstake anytime.</p>
+      <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
+        <a class="primary" href="/ops/#start">Stake BTC on /ops/ →</a>
+      </div>
+    </section>
+
+    <section class="card">
+      <span class="kicker">Step 3 · Optional Automation</span>
+      <h2>Auto-Compound STRK → BTC</h2>
+      <p class="muted">Enable a scoped Starknet session key on <strong>/agents/</strong> to automatically harvest STRK rewards, swap back to WBTC via Avnu, and restake (2.00% automation fee, 0-trust custody).</p>
+      <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
+        <a class="sec" href="/agents/">Enable Auto-Compound →</a>
+      </div>
+    </section>
+  </div>
+
+  <section class="card" id="faq">
+    <span class="kicker">Frequently Asked Questions</span>
+    <h2>Starknet BTCFi FAQ</h2>
+    <details open>
+      <summary>Do I give up custody of my Bitcoin?</summary>
+      <p class="muted" style="margin:8px 0 0">No. Your wrapped BTC stays in Starknet's official on-chain staking contract under your own wallet's control. AdValorem never holds your keys or principal.</p>
+    </details>
+    <details>
+      <summary>Which Bitcoin tokens are supported?</summary>
+      <p class="muted" style="margin:8px 0 0">AdValorem operates live Starknet Mainnet pools for <strong>WBTC</strong>, <strong>tBTC</strong>, <strong>LBTC</strong>, and <strong>SolvBTC</strong>, all at 2.00% validator commission.</p>
+    </details>
+  </section>
+
+  <footer>
+    <span>ADVALOREM · STARKNET BITCOIN YIELD DESK</span>
+    <span><a href="https://discord.gg/8AYXu7YTsz" target="_blank" rel="noopener" style="color:#73ffe1;text-decoration:none">Discord</a> · <a href="mailto:info@advalorem.io" style="color:#73ffe1;text-decoration:none">info@advalorem.io</a></span>
+  </footer>
+</div>
+
+<script>
+(function(){
+  let btcPx = 95000;
+  const sl = document.getElementById('btc-slider');
+  function render(){
+    const btc = Number(sl.value) / 10;
+    const usd = btc * btcPx;
+    const yr = usd * 0.1113;
+    const mo = yr / 12;
+    document.getElementById('btc-lbl').textContent = btc.toFixed(1) + ' BTC';
+    document.getElementById('btc-usd-lbl').textContent = '($' + Math.round(usd).toLocaleString() + ')';
+    document.getElementById('btc-yr-usd').textContent = '$' + Math.round(yr).toLocaleString() + '/yr';
+    document.getElementById('btc-mo-usd').textContent = '$' + Math.round(mo).toLocaleString() + '/mo';
+  }
+  sl.oninput = render; render();
+  fetch('https://coins.llama.fi/prices/current/coingecko:bitcoin').then(r=>r.ok?r.json():null).then(j=>{
+    const p = j?.coins?.['coingecko:bitcoin']?.price;
+    if(p && Number(p)>0){ btcPx = Number(p); document.getElementById('btc-px-note').textContent = 'LIVE BTC: $' + Math.round(btcPx).toLocaleString(); render(); }
+  }).catch(()=>{ document.getElementById('btc-px-note').textContent = 'BTC ref: $95,000'; });
+})();
+</script>
+<script src="https://assist.advalorem.io/assist.js" defer></script>
+</body>
+</html>
