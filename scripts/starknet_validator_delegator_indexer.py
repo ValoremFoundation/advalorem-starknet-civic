@@ -446,6 +446,34 @@ def export_reports(conn: sqlite3.Connection, out_dir: Path, from_block: int, to_
         )
         rank += 1
 
+    lb_delegators = []
+    for idx, r in enumerate(rows, start=1):
+        w_addr = r[0]
+        dom = r[1] or ""
+        v_addr = r[2] or ""
+        staked = round(float(r[3] or 0), 2)
+        idle = round(float(r[4] or 0), 2)
+        comm_pct = round(float(r[5] or 500) / 100.0, 2)
+        savings = round(float(r[6] or 0), 2)
+        ref_tag = dom if dom else w_addr[:10]
+        lb_delegators.append(
+            {
+                "rank": idx,
+                "name": dom if dom else (w_addr[:8] + "…" + w_addr[-4:]),
+                "address": w_addr,
+                "validator": v_addr[:8] + "…" + v_addr[-4:] if v_addr else "—",
+                "validator_address": v_addr,
+                "staked_strk": staked,
+                "idle_strk": idle,
+                "commission_pct": comm_pct,
+                "overpay_strk_yr": savings,
+                "last_block": int(r[7] or 0),
+                "voyager_url": f"https://voyager.online/contract/{w_addr}",
+                "validator_voyager_url": f"https://voyager.online/contract/{v_addr}" if v_addr else "",
+                "ref_url": f"https://starknet.advalorem.io/trade/?ref={ref_tag}",
+            }
+        )
+
     lb_payload = {
         "updated_at": int(time.time()),
         "from_block": from_block,
@@ -453,6 +481,7 @@ def export_reports(conn: sqlite3.Connection, out_dir: Path, from_block: int, to_
         "total_validators_indexed": len(val_rows),
         "total_delegators_indexed": len(rows),
         "validators": lb_validators,
+        "delegators": lb_delegators,
     }
     (out_dir / "leaderboard.json").write_text(json.dumps(lb_payload, indent=2), encoding="utf-8")
 

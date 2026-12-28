@@ -489,10 +489,14 @@ body[data-f3974-owner="yes"] #owner #sn318-review{display:inline-block!important
       </div>
     </div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
-      <input id="av-lb-filter" type="text" placeholder="Filter all validators by .stark name or 0x… address" style="flex:1;min-width:220px;padding:8px 12px;border-radius:8px;border:1px solid rgba(77,234,200,.3);background:#04131d;color:#eefaff;font-size:12.5px;font-family:monospace" />
+      <div style="display:flex;gap:6px">
+        <button type="button" id="av-lb-tab-val" style="padding:7px 12px;border-radius:8px;border:0;background:linear-gradient(135deg,#2dd4bf,#38bdf8);color:#03111c;font-weight:800;font-size:12px;cursor:pointer">All Validators</button>
+        <button type="button" id="av-lb-tab-del" style="padding:7px 12px;border-radius:8px;border:1px solid rgba(77,234,200,.35);background:#04131d;color:#cde4e8;font-weight:700;font-size:12px;cursor:pointer">All Delegators (Overpaying)</button>
+      </div>
+      <input id="av-lb-filter" type="text" placeholder="Filter by .stark name or 0x… address" style="flex:1;min-width:200px;padding:8px 12px;border-radius:8px;border:1px solid rgba(77,234,200,.3);background:#04131d;color:#eefaff;font-size:12.5px;font-family:monospace" />
       <span id="av-lb-meta" style="font-size:11.5px;color:#99bcc4;font-family:monospace">Loading live Starknet Mainnet validator index…</span>
     </div>
-    <div style="max-height:460px;overflow-y:auto;overflow-x:auto;border:1px solid rgba(77,234,200,.22);border-radius:10px;background:#04121b">
+    <div id="av-lb-wrap-val" style="max-height:460px;overflow-y:auto;overflow-x:auto;border:1px solid rgba(77,234,200,.22);border-radius:10px;background:#04121b">
       <table style="width:100%;border-collapse:collapse;font-size:12.5px;font-family:monospace">
         <thead style="position:sticky;top:0;z-index:2;background:#071f2c">
           <tr style="text-align:left;color:#99bcc4;border-bottom:1px solid rgba(77,234,200,.28)">
@@ -522,34 +526,72 @@ body[data-f3974-owner="yes"] #owner #sn318-review{display:inline-block!important
         </tbody>
       </table>
     </div>
+    <div id="av-lb-wrap-del" style="display:none;max-height:460px;overflow-y:auto;overflow-x:auto;border:1px solid rgba(77,234,200,.22);border-radius:10px;background:#04121b">
+      <table style="width:100%;border-collapse:collapse;font-size:12.5px;font-family:monospace">
+        <thead style="position:sticky;top:0;z-index:2;background:#071f2c">
+          <tr style="text-align:left;color:#99bcc4;border-bottom:1px solid rgba(77,234,200,.28)">
+            <th style="padding:9px 10px">#</th>
+            <th style="padding:9px 10px">Delegator (Voyager)</th>
+            <th style="padding:9px 10px">Current Validator</th>
+            <th style="padding:9px 10px">Staked STRK</th>
+            <th style="padding:9px 10px">Idle STRK Held</th>
+            <th style="padding:9px 10px">Fee vs Ours (2%)</th>
+            <th style="padding:9px 10px">Est. Overpay / Yr</th>
+            <th style="padding:9px 10px;text-align:right">Solicit</th>
+          </tr>
+        </thead>
+        <tbody id="av-del-body">
+          <tr><td colspan="8" style="padding:12px;color:#99bcc4">Loading live delegators…</td></tr>
+        </tbody>
+      </table>
+    </div>
   </div>
   <script>
   (function(){
-    let allRows = [];
+    let allRows = [], allDels = [], activeTab = 'val';
     function renderLb(q) {
       const tb = document.getElementById('av-lb-body');
-      if (!tb || !allRows.length) return;
+      const db = document.getElementById('av-del-body');
       const needle = String(q || '').trim().toLowerCase();
-      const list = needle ? allRows.filter(v => v.is_advalorem || String(v.name||'').toLowerCase().includes(needle) || String(v.address||'').toLowerCase().includes(needle)) : allRows;
-      tb.innerHTML = list.map(v => {
-        const strkVal = v.is_advalorem
-          ? '175,200 STRK <span style="font-size:10.5px;color:#73ffe1">(self)</span>'
-          : (v.delegated_strk > 0 ? Math.round(v.delegated_strk).toLocaleString() + ' STRK' : '—');
-        const idleVal = v.idle_strk > 0 ? Math.round(v.idle_strk).toLocaleString() + ' STRK' : '—';
-        if (v.is_advalorem) {
-          return '<tr style="background:rgba(45,212,191,.14);border-bottom:1px solid rgba(77,234,200,.3)"><td style="padding:10px;font-weight:800;color:#73ffe1">#1</td><td style="padding:10px;font-weight:800;color:#fff"><a href="'+v.voyager_url+'" target="_blank" rel="noopener" style="color:#fff;text-decoration:none">AdValorem ↗</a> <span style="font-size:10.5px;color:#73ffe1">· Premier Low-Fee · 100% Uptime</span></td><td style="padding:10px;font-weight:800;color:#73ffe1">2.00%</td><td style="padding:10px;color:#eefaff">'+strkVal+'</td><td style="padding:10px;color:#99bcc4">'+idleVal+'</td><td style="padding:10px;color:#eefaff">5 pools</td><td style="padding:10px;color:#eefaff">100% attested</td><td style="padding:10px;color:#99bcc4">'+v.last_block+'</td><td style="padding:10px;text-align:right"><a href="/ops/#start" style="display:inline-block;padding:5px 10px;border-radius:7px;background:linear-gradient(135deg,#2dd4bf,#38bdf8);color:#03111c;font-weight:800;font-size:11.5px;text-decoration:none">Stake (2%) →</a></td></tr>';
-        }
-        return '<tr style="border-bottom:1px solid rgba(77,234,200,.11)"><td style="padding:8px 10px;color:#99bcc4">#'+v.rank+'</td><td style="padding:8px 10px"><a href="'+v.voyager_url+'" target="_blank" rel="noopener" style="color:#cde4e8;text-decoration:none">'+v.name+' ↗</a></td><td style="padding:8px 10px;color:#f0c475">'+Number(v.commission_pct).toFixed(2)+'%</td><td style="padding:8px 10px;color:#eefaff">'+strkVal+'</td><td style="padding:8px 10px;color:#b7aeff">'+idleVal+'</td><td style="padding:8px 10px;color:#cde4e8">'+v.delegator_count+'</td><td style="padding:8px 10px;color:#99bcc4">'+v.events+'</td><td style="padding:8px 10px;color:#99bcc4">'+v.last_block+'</td><td style="padding:8px 10px;text-align:right"><a href="/ops/#start" style="display:inline-block;padding:4px 9px;border-radius:7px;border:1px solid rgba(77,234,200,.35);color:#73ffe1;font-size:11px;text-decoration:none">Switch &amp; Save</a></td></tr>';
-      }).join('');
+      if (tb && allRows.length) {
+        const list = needle ? allRows.filter(v => v.is_advalorem || String(v.name||'').toLowerCase().includes(needle) || String(v.address||'').toLowerCase().includes(needle)) : allRows;
+        tb.innerHTML = list.map(v => {
+          const strkVal = v.is_advalorem
+            ? '175,200 STRK <span style="font-size:10.5px;color:#73ffe1">(self)</span>'
+            : (v.delegated_strk > 0 ? Math.round(v.delegated_strk).toLocaleString() + ' STRK' : '—');
+          const idleVal = v.idle_strk > 0 ? Math.round(v.idle_strk).toLocaleString() + ' STRK' : '—';
+          if (v.is_advalorem) {
+            return '<tr style="background:rgba(45,212,191,.14);border-bottom:1px solid rgba(77,234,200,.3)"><td style="padding:10px;font-weight:800;color:#73ffe1">#1</td><td style="padding:10px;font-weight:800;color:#fff"><a href="'+v.voyager_url+'" target="_blank" rel="noopener" style="color:#fff;text-decoration:none">AdValorem ↗</a> <span style="font-size:10.5px;color:#73ffe1">· Premier Low-Fee · 100% Uptime</span></td><td style="padding:10px;font-weight:800;color:#73ffe1">2.00%</td><td style="padding:10px;color:#eefaff">'+strkVal+'</td><td style="padding:10px;color:#99bcc4">'+idleVal+'</td><td style="padding:10px;color:#eefaff">5 pools</td><td style="padding:10px;color:#eefaff">100% attested</td><td style="padding:10px;color:#99bcc4">'+v.last_block+'</td><td style="padding:10px;text-align:right"><a href="/ops/#start" style="display:inline-block;padding:5px 10px;border-radius:7px;background:linear-gradient(135deg,#2dd4bf,#38bdf8);color:#03111c;font-weight:800;font-size:11.5px;text-decoration:none">Stake (2%) →</a></td></tr>';
+          }
+          return '<tr style="border-bottom:1px solid rgba(77,234,200,.11)"><td style="padding:8px 10px;color:#99bcc4">#'+v.rank+'</td><td style="padding:8px 10px"><a href="'+v.voyager_url+'" target="_blank" rel="noopener" style="color:#cde4e8;text-decoration:none">'+v.name+' ↗</a></td><td style="padding:8px 10px;color:#f0c475">'+Number(v.commission_pct).toFixed(2)+'%</td><td style="padding:8px 10px;color:#eefaff">'+strkVal+'</td><td style="padding:8px 10px;color:#b7aeff">'+idleVal+'</td><td style="padding:8px 10px;color:#cde4e8">'+v.delegator_count+'</td><td style="padding:8px 10px;color:#99bcc4">'+v.events+'</td><td style="padding:8px 10px;color:#99bcc4">'+v.last_block+'</td><td style="padding:8px 10px;text-align:right"><a href="/ops/#start" style="display:inline-block;padding:4px 9px;border-radius:7px;border:1px solid rgba(77,234,200,.35);color:#73ffe1;font-size:11px;text-decoration:none">Switch &amp; Save</a></td></tr>';
+        }).join('');
+      }
+      if (db && allDels.length) {
+        const dlist = needle ? allDels.filter(d => String(d.name||'').toLowerCase().includes(needle) || String(d.address||'').toLowerCase().includes(needle) || String(d.validator_address||'').toLowerCase().includes(needle)) : allDels;
+        db.innerHTML = dlist.map(d => {
+          const stk = d.staked_strk > 0 ? Math.round(d.staked_strk).toLocaleString() + ' STRK' : '—';
+          const idl = d.idle_strk > 0 ? Math.round(d.idle_strk).toLocaleString() + ' STRK' : '—';
+          const gap = Math.max(0, Number(d.commission_pct) - 2).toFixed(2);
+          const ovp = d.overpay_strk_yr > 0 ? ('+' + Number(d.overpay_strk_yr).toLocaleString(undefined,{maximumFractionDigits:1}) + ' STRK/yr') : '—';
+          return '<tr style="border-bottom:1px solid rgba(77,234,200,.11)"><td style="padding:8px 10px;color:#99bcc4">#'+d.rank+'</td><td style="padding:8px 10px"><a href="'+d.voyager_url+'" target="_blank" rel="noopener" style="color:#eefaff;text-decoration:none">'+d.name+' ↗</a></td><td style="padding:8px 10px"><a href="'+d.validator_voyager_url+'" target="_blank" rel="noopener" style="color:#99bcc4;text-decoration:none">'+d.validator+' ↗</a></td><td style="padding:8px 10px;color:#eefaff">'+stk+'</td><td style="padding:8px 10px;color:#b7aeff">'+idl+'</td><td style="padding:8px 10px;color:#f0c475">'+Number(d.commission_pct).toFixed(2)+'% (+'+gap+'%)</td><td style="padding:8px 10px;color:#ff8a8a;font-weight:700">'+ovp+'</td><td style="padding:8px 10px;text-align:right"><button type="button" onclick="navigator.clipboard&&navigator.clipboard.writeText(\''+d.ref_url+'\');this.textContent=\'Copied\';setTimeout(()=>this.textContent=\'Copy Ref\',1200)" style="padding:4px 9px;border-radius:7px;border:1px solid rgba(77,234,200,.35);background:transparent;color:#73ffe1;font-size:11px;cursor:pointer">Copy Ref</button></td></tr>';
+        }).join('');
+      }
+    }
+    const tVal = document.getElementById('av-lb-tab-val'), tDel = document.getElementById('av-lb-tab-del');
+    const wVal = document.getElementById('av-lb-wrap-val'), wDel = document.getElementById('av-lb-wrap-del');
+    if (tVal && tDel) {
+      tVal.onclick = () => { activeTab = 'val'; wVal.style.display = 'block'; wDel.style.display = 'none'; tVal.style.background = 'linear-gradient(135deg,#2dd4bf,#38bdf8)'; tVal.style.color = '#03111c'; tVal.style.border = '0'; tDel.style.background = '#04131d'; tDel.style.color = '#cde4e8'; tDel.style.border = '1px solid rgba(77,234,200,.35)'; };
+      tDel.onclick = () => { activeTab = 'del'; wVal.style.display = 'none'; wDel.style.display = 'block'; tDel.style.background = 'linear-gradient(135deg,#a78bfa,#38bdf8)'; tDel.style.color = '#03111c'; tDel.style.border = '0'; tVal.style.background = '#04131d'; tVal.style.color = '#cde4e8'; tVal.style.border = '1px solid rgba(77,234,200,.35)'; };
     }
     fetch('/trade/leaderboard.json?t=' + Date.now()).then(r => r.ok ? r.json() : null).then(d => {
       if (!d || !Array.isArray(d.validators)) return;
       allRows = d.validators;
+      allDels = Array.isArray(d.delegators) ? d.delegators : [];
       renderLb('');
       const meta = document.getElementById('av-lb-meta');
       if (meta) {
         const dt = new Date((d.updated_at || 0) * 1000).toLocaleString();
-        meta.textContent = d.validators.length + ' validators · ' + d.total_delegators_indexed + ' delegators · Blocks ' + d.from_block + '–' + d.to_block + ' · Updated ' + dt;
+        meta.textContent = d.validators.length + ' validators · ' + allDels.length + ' delegators · Blocks ' + d.from_block + '–' + d.to_block + ' · Updated ' + dt;
       }
       const inp = document.getElementById('av-lb-filter');
       if (inp) inp.oninput = () => renderLb(inp.value);
