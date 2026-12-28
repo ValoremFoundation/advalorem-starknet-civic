@@ -92,19 +92,19 @@
       </div>
 
       <div id="p-perps" style="display:none">
-        <a class="venue" href="https://app.extended.exchange/" target="_blank" rel="noopener">
+        <a class="venue" data-venue="extended" href="https://app.extended.exchange/?ref=advalorem" target="_blank" rel="noopener">
           <strong>Extended · Starknet Native Perps ↗</strong>
           <small>High-leverage perpetuals settled on Starknet with sub-second execution.</small>
         </a>
-        <a class="venue" href="https://app.paradex.trade/" target="_blank" rel="noopener">
+        <a class="venue" data-venue="paradex" href="https://app.paradex.trade/r/advalorem" target="_blank" rel="noopener">
           <strong>Paradex · Starknet Appchain Perps ↗</strong>
           <small>Zero-fee retail perps and deep institutional orderbooks powered by Starknet.</small>
         </a>
-        <a class="venue" href="https://app.hyperliquid.xyz/" target="_blank" rel="noopener">
+        <a class="venue" data-venue="hyperliquid" href="https://app.hyperliquid.xyz/join/ADVALOREM" target="_blank" rel="noopener">
           <strong>Hyperliquid · Cross-Chain Perps ↗</strong>
           <small>Deepest on-chain perps liquidity across BTC, ETH, SOL, and alts.</small>
         </a>
-        <a class="sec" style="width:100%" href="https://layerswap.io/app/?destNetwork=STARKNET_MAINNET&destAsset=STRK" target="_blank" rel="noopener">Bridge ETH · Base · Sol · BTC → Starknet via Layerswap ↗</a>
+        <a class="sec" style="width:100%" href="https://layerswap.io/app/?destNetwork=STARKNET_MAINNET&destAsset=STRK&refCode=advalorem" target="_blank" rel="noopener">Bridge ETH · Base · Sol · BTC → Starknet via Layerswap ↗</a>
       </div>
     </section>
 
@@ -212,11 +212,12 @@
   tSpot.onclick=()=>{tSpot.classList.add('on');tPerps.classList.remove('on');pSpot.style.display='block';pPerps.style.display='none';};
   tPerps.onclick=()=>{tPerps.classList.add('on');tSpot.classList.remove('on');pSpot.style.display='none';pPerps.style.display='block';};
 
-  // Avnu swap link updater
+  // Avnu swap link updater with AdValorem integrator fee attribution
+  const AV_FEE_RECIPIENT = '0x039f301ea4c44c3fa15c23aa41a49a57ad6f406cd8422b69752f0611c84ff54e';
   const swFrom=document.getElementById('sw-from'), swTo=document.getElementById('sw-to'), swAmt=document.getElementById('sw-amt'), swGo=document.getElementById('sw-go');
   function syncSwap(){
     const f=swFrom.value, t=swTo.value, a=Math.max(1, Number(swAmt.value||0));
-    swGo.href='https://app.avnu.fi/en?tokenFrom='+encodeURIComponent(f)+'&tokenTo='+encodeURIComponent(t)+'&amount='+encodeURIComponent(a);
+    swGo.href='https://app.avnu.fi/en?tokenFrom='+encodeURIComponent(f)+'&tokenTo='+encodeURIComponent(t)+'&amount='+encodeURIComponent(a)+'&integratorFeeRecipient='+AV_FEE_RECIPIENT+'&ref=advalorem';
   }
   swFrom.onchange=swTo.onchange=swAmt.oninput=syncSwap; syncSwap();
 
