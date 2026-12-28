@@ -101,7 +101,7 @@ footer{margin-top:52px;padding-top:20px;border-top:1px solid rgba(77,234,200,.15
       <span class="eyebrow-pill"><span class="led"></span>AGENTNET × STARKNET · AUTONOMOUS EXECUTION LAYER</span>
       <h1>Autonomous Agents.<br>Programmable Rewards.</h1>
       <p class="lead">Built exclusively for AI agents and AgentNet spillover on Starknet. Authorize scoped session-key compounding without exposing root keys, connect programmatically via JSON manifest, and accrue <strong>AgentNet Reward Token</strong> weight on every verified wallet interaction.</p>
-      <div class="btns" id="wallet-bar">
+      <div class="btns" id="wallet-bar" style="display:none">
         <button id="c-ready">Connect Ready X</button>
         <button class="sec" id="c-bramble">Connect Bramble</button>
         <button class="sec" id="c-braavos">Connect Braavos</button>
@@ -342,9 +342,24 @@ document.getElementById('copy-api').onclick=()=>{
     keplr: 'https://www.keplr.app/',
     metamask: 'https://snaps.metamask.io/snap/npm/consensys/starknet-snap/'
   };
+  const btnMap = { argentX: 'c-ready', bramble: 'c-bramble', braavos: 'c-braavos', okxwallet: 'c-okx', keplr: 'c-keplr' };
   m.querySelectorAll('.av-wbtn').forEach((btn) => {
     btn.addEventListener('click', async () => {
       const k = btn.getAttribute('data-w');
+      const internalBtn = btnMap[k] ? document.getElementById(btnMap[k]) : null;
+      if (internalBtn) {
+        m.style.display = 'none';
+        internalBtn.click();
+        setTimeout(() => {
+          const prov = window['starknet_' + k] || (k === 'argentX' ? window.starknet : null);
+          const addr = String(prov?.account?.address || prov?.selectedAddress || '');
+          if (addr) {
+            const shortA = addr.slice(0, 8) + '…' + addr.slice(-4);
+            document.querySelectorAll('header nav a.btn').forEach((a) => { a.textContent = shortA; });
+          }
+        }, 1200);
+        return;
+      }
       const prov = window['starknet_' + k] || (k === 'argentX' ? window.starknet : null);
       if (!prov) {
         st.innerHTML = 'Wallet not detected — opening install page…';
@@ -354,10 +369,7 @@ document.getElementById('copy-api').onclick=()=>{
       try {
         st.textContent = 'Connecting ' + k + '…';
         if (prov.enable) await prov.enable({ starknetVersion: 'v5' }).catch(() => {});
-        window.__opsWallet = prov;
-        window.__civicWallet = prov;
         const addr = String(prov.account?.address || prov.selectedAddress || '');
-        if (addr && window.__refreshCivicBalances) window.__refreshCivicBalances(addr);
         const shortA = addr ? (addr.slice(0, 8) + '…' + addr.slice(-4)) : 'Connected';
         document.querySelectorAll('header nav a.btn').forEach((a) => { a.textContent = shortA; });
         m.style.display = 'none';

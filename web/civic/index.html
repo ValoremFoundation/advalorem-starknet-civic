@@ -767,11 +767,11 @@ async function connect(keys,url,name){
     ws.textContent=addr?'CONNECTED ['+name.toUpperCase()+']: '+addr+' (SN_MAIN)':'No address returned';if(addr&&window.__refreshCivicBalances)window.__refreshCivicBalances(addr);
   }catch(e){ws.textContent=name+' error: '+String(e?.message||e);}
 }
-document.getElementById('c-ready').onclick=()=>connect(['starknet_argentX'],'https://www.ready.co/','Ready X');
-document.getElementById('c-bramble').onclick=()=>connect(['starknet_bramble'],'https://bramble.fi/','Bramble');
-document.getElementById('c-braavos').onclick=()=>connect(['starknet_braavos'],'https://braavos.app/','Braavos');
-document.getElementById('c-okx').onclick=()=>connect(['starknet_okxwallet','okxwallet'],'https://www.okx.com/web3','OKX');
-document.getElementById('c-keplr').onclick=()=>connect(['starknet_keplr'],'https://www.keplr.app/','Keplr');
+const _bR=document.getElementById('c-ready');if(_bR)_bR.onclick=()=>connect(['starknet_argentX'],'https://www.ready.co/','Ready X');
+const _bB=document.getElementById('c-bramble');if(_bB)_bB.onclick=()=>connect(['starknet_bramble'],'https://bramble.fi/','Bramble');
+const _bBr=document.getElementById('c-braavos');if(_bBr)_bBr.onclick=()=>connect(['starknet_braavos'],'https://braavos.app/','Braavos');
+const _bO=document.getElementById('c-okx');if(_bO)_bO.onclick=()=>connect(['starknet_okxwallet','okxwallet'],'https://www.okx.com/web3','OKX');
+const _bK=document.getElementById('c-keplr');if(_bK)_bK.onclick=()=>connect(['starknet_keplr'],'https://www.keplr.app/','Keplr');
 })();
 window.addEventListener('keydown',e=>{if(e.key==='Escape')document.getElementById('pool-modal')?.classList.remove('open');});
 
@@ -1127,6 +1127,8 @@ document.addEventListener('DOMContentLoaded', function() { window.syncCivicButto
         window.__opsWallet = prov;
         window.__civicWallet = prov;
         const addr = String(prov.account?.address || prov.selectedAddress || '');
+        const wsEl = document.getElementById('w-status');
+        if (wsEl && addr) wsEl.textContent = 'CONNECTED [' + k.toUpperCase() + ']: ' + addr + ' (SN_MAIN)';
         if (addr && window.__refreshCivicBalances) window.__refreshCivicBalances(addr);
         const shortA = addr ? (addr.slice(0, 8) + '…' + addr.slice(-4)) : 'Connected';
         document.querySelectorAll('header nav a.btn').forEach((a) => { a.textContent = shortA; });
