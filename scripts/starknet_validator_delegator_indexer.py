@@ -260,7 +260,15 @@ def export_reports(conn: sqlite3.Connection, out_dir: Path, from_block: int, to_
             w.writerow([r[0], r[1], r[2], r[3], f"{r[4]/100:.2f}%", r[5], r[6], f"https://starknet.advalorem.io/trade/?ref={ref_tag}"])
 
     val_rows = conn.execute(
-        "SELECT staker_address, stark_domain, commission_bps, event_count, last_block FROM validators ORDER BY event_count DESC LIMIT 25"
+        """
+        SELECT v.staker_address, v.stark_domain, v.commission_bps, v.event_count, v.last_block,
+               COUNT(d.wallet_address) AS delegator_count,
+               COALESCE(SUM(d.estimated_strk), 0) AS est_delegated_strk
+        FROM validators v
+        LEFT JOIN delegators d ON d.validator_address = v.staker_address
+        GROUP BY v.staker_address
+        ORDER BY est_delegated_strk DESC, v.event_count DESC
+        """
     ).fetchall()
 
     lines = [
@@ -289,7 +297,7 @@ def export_reports(conn: sqlite3.Connection, out_dir: Path, from_block: int, to_
     ])
     md_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
-    # Also export live leaderboard.json for the web UI
+    # Also export full live leaderboard.json for /ops/#validator (all validators, scrollable)
     lb_validators = [
         {
             "rank": 1,
@@ -298,7 +306,11 @@ def export_reports(conn: sqlite3.Connection, out_dir: Path, from_block: int, to_
             "commission_pct": 2.00,
             "uptime_pct": 100.0,
             "self_stake_strk": 175200,
+            "delegated_strk": 175200,
+            "delegator_count": 5,
             "events": 999,
+            "last_block": to_block,
+            "voyager_url": f"https://voyager.online/contract/{ADVALOREM_VALIDATOR}",
             "is_advalorem": True,
         }
     ]
@@ -314,13 +326,15 @@ def export_reports(conn: sqlite3.Connection, out_dir: Path, from_block: int, to_
                 "commission_pct": round(vr[2] / 100.0, 2),
                 "uptime_pct": None,
                 "self_stake_strk": None,
-                "events": vr[3],
+                "delegated_strk": round(float(vr[6] or 0), 2),
+                "delegator_count": int(vr[5] or 0),
+                "events": int(vr[3] or 0),
+                "last_block": int(vr[4] or 0),
+                "voyager_url": f"https://voyager.online/contract/{vr[0]}",
                 "is_advalorem": False,
             }
         )
         rank += 1
-        if rank > 10:
-            break
 
     lb_payload = {
         "updated_at": int(time.time()),
