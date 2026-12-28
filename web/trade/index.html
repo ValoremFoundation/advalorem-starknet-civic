@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>AdValorem Starknet · Trade, Perps, Switch &amp; Save</title>
+<meta name="description" content="Trade Starknet spot via Avnu, route into Starknet &amp; cross-chain Perps, calculate validator Switch &amp; Save commission gains, and earn First 50 Delegator Referral Points." />
+<style>
+  :root{--bg:#030b12;--panel:rgba(7,22,34,.88);--border:rgba(77,234,200,.24);--accent:#4deac8;--accent2:#8b7cff;--gold:#f0c475;--text:#eefaff;--muted:#99bcc4;--mono:ui-monospace,SFMono-Regular,Menlo,monospace}
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(circle at 18% 0%,rgba(45,212,191,.13),transparent 42%),radial-gradient(circle at 85% 10%,rgba(139,124,255,.12),transparent 42%),var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,sans-serif;line-height:1.55}
+  header{position:sticky;top:0;z-index:50;backdrop-filter:blur(12px);background:rgba(3,11,18,.82);border-bottom:1px solid var(--border)}
+  .hdr{max-width:1120px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff;font-weight:800;font-size:15px;letter-spacing:.02em}
+  .brand small{display:block;font-size:10.5px;color:var(--accent);font-weight:600;letter-spacing:.08em}
+  nav{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  nav a{color:#cde4e8;text-decoration:none;font-size:13px;font-weight:600}
+  nav a:hover,nav a.active{color:var(--accent)}
+  nav a.btn{padding:8px 14px;border-radius:10px;background:linear-gradient(135deg,#2dd4bf,#38bdf8);color:#03111c;font-weight:800}
+  .wrap{max-width:1120px;margin:0 auto;padding:28px 20px 64px}
+  .pill{display:inline-block;padding:5px 11px;border-radius:999px;border:1px solid rgba(77,234,200,.35);background:rgba(7,24,35,.8);color:#73ffe1;font-size:11px;font-family:var(--mono);letter-spacing:.08em;margin-bottom:12px}
+  h1{margin:0 0 10px;font-size:clamp(28px,4vw,42px);line-height:1.12;color:#fff}
+  .lead{max-width:740px;color:#cde4e8;font-size:15px;margin:0 0 24px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px;margin-top:20px}
+  .card{padding:22px;border-radius:16px;background:var(--panel);border:1px solid var(--border);box-shadow:0 16px 40px rgba(0,0,0,.35)}
+  .kicker{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#73ffe1;font-family:var(--mono);margin-bottom:6px}
+  h2{margin:0 0 10px;font-size:21px;color:#fff}
+  .muted{color:var(--muted);font-size:13.5px}
+  .tabs{display:flex;gap:8px;margin:14px 0}
+  .tab{flex:1;padding:9px 12px;border-radius:10px;border:1px solid var(--border);background:transparent;color:#cde4e8;font-weight:700;font-size:13px;cursor:pointer}
+  .tab.on{border:0;background:linear-gradient(135deg,#2dd4bf,#38bdf8);color:#03111c}
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+  input,select{flex:1;min-width:120px;padding:10px 12px;border-radius:10px;border:1px solid rgba(77,234,200,.28);background:rgba(3,14,24,.92);color:#fff;font-size:14px;font-family:var(--mono)}
+  button.primary,a.primary{display:inline-flex;align-items:center;justify-content:center;padding:10px 16px;border-radius:10px;border:0;background:linear-gradient(135deg,#2dd4bf,#38bdf8);color:#03111c;font-weight:800;font-size:13.5px;text-decoration:none;cursor:pointer}
+  button.sec,a.sec{display:inline-flex;align-items:center;justify-content:center;padding:10px 14px;border-radius:10px;border:1px solid rgba(77,234,200,.35);background:rgba(4,18,29,.85);color:#eefaff;font-weight:700;font-size:13px;text-decoration:none;cursor:pointer}
+  .venue{display:block;padding:12px 14px;border-radius:12px;border:1px solid rgba(77,234,200,.22);background:rgba(3,14,24,.82);color:#fff;text-decoration:none;margin-bottom:10px}
+  .venue:hover{border-color:var(--accent)}
+  .venue small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+  .stat-box{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+  .stat{padding:12px;border-radius:12px;background:rgba(3,14,24,.88);border:1px solid rgba(77,234,200,.18)}
+  .stat small{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+  .stat strong{display:block;font-size:20px;color:#73ffe1;font-family:var(--mono);margin-top:2px}
+  pre{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:rgba(2,10,18,.92);border:1px solid rgba(77,234,200,.16);color:#73ffe1;font-size:12px;font-family:var(--mono);white-space:pre-wrap;word-break:break-all}
+  details{padding:14px 16px;border-radius:12px;background:rgba(3,14,24,.78);border:1px solid rgba(77,234,200,.16);margin-bottom:10px}
+  summary{cursor:pointer;font-weight:700;color:#fff}
+  footer{margin-top:42px;padding-top:18px;border-top:1px solid var(--border);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted);font-family:var(--mono)}
+</style>
+</head>
+<body>
+<header>
+  <div class="hdr">
+    <a class="brand" href="/ops/">
+      <span>ADVALOREM <small>STARKNET · TRADE &amp; GROWTH</small></span>
+    </a>
+    <nav>
+      <a href="/ops/">Stake / Ops</a>
+      <a href="/trade/" class="active">Trade &amp; Perps</a>
+      <a href="/agents/">Agents</a>
+      <a href="/civic/">Civic</a>
+      <a href="#faq">FAQ</a>
+      <a class="btn" href="#connect">Connect wallet</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+  <span class="pill">STARKNET MAINNET · SPOT · PERPS · SWITCH &amp; SAVE</span>
+  <h1>Trade Starknet. Cut Staking Fees.<br>Earn Referral Points.</h1>
+  <p class="lead">Swap Starknet tokens via Avnu, route into deep Starknet and cross-chain Perps, calculate how much STRK you save by switching to AdValorem's 2.00% validator, and share your referral link for First 50 Delegator Points.</p>
+
+  <div class="grid">
+    <!-- 01: EMBEDDED SPOT & PERPS HUB -->
+    <section class="card">
+      <span class="kicker">01 / Builder-Code Routing · Zero Custody Risk</span>
+      <h2>Spot Swaps &amp; Perps Hub</h2>
+      <p class="muted">Route directly into deep Starknet and cross-chain liquidity without leaving AdValorem.</p>
+      <div class="tabs">
+        <button type="button" class="tab on" id="t-spot">Spot Swap (Avnu)</button>
+        <button type="button" class="tab" id="t-perps">Perps &amp; Leverage</button>
+      </div>
+
+      <div id="p-spot">
+        <div class="row">
+          <select id="sw-from"><option value="USDC">USDC</option><option value="ETH">ETH</option><option value="STRK">STRK</option><option value="WBTC">WBTC</option></select>
+          <select id="sw-to"><option value="STRK">STRK</option><option value="WBTC">WBTC</option><option value="USDC">USDC</option><option value="ETH">ETH</option></select>
+        </div>
+        <div class="row">
+          <input id="sw-amt" type="number" min="1" step="any" value="250" placeholder="Amount" />
+          <a id="sw-go" class="primary" href="https://app.avnu.fi/en?tokenFrom=USDC&tokenTo=STRK&amount=250" target="_blank" rel="noopener">Swap on Avnu ↗</a>
+        </div>
+        <pre id="sw-note">ROUTE: Avnu Starknet Aggregator · Self-custodial · Ready to stake on /ops/#start</pre>
+      </div>
+
+      <div id="p-perps" style="display:none">
+        <a class="venue" href="https://app.extended.exchange/" target="_blank" rel="noopener">
+          <strong>Extended · Starknet Native Perps ↗</strong>
+          <small>High-leverage perpetuals settled on Starknet with sub-second execution.</small>
+        </a>
+        <a class="venue" href="https://app.paradex.trade/" target="_blank" rel="noopener">
+          <strong>Paradex · Starknet Appchain Perps ↗</strong>
+          <small>Zero-fee retail perps and deep institutional orderbooks powered by Starknet.</small>
+        </a>
+        <a class="venue" href="https://app.hyperliquid.xyz/" target="_blank" rel="noopener">
+          <strong>Hyperliquid · Cross-Chain Perps ↗</strong>
+          <small>Deepest on-chain perps liquidity across BTC, ETH, SOL, and alts.</small>
+        </a>
+        <a class="sec" style="width:100%" href="https://layerswap.io/app/?destNetwork=STARKNET_MAINNET&destAsset=STRK" target="_blank" rel="noopener">Bridge ETH · Base · Sol · BTC → Starknet via Layerswap ↗</a>
+      </div>
+    </section>
+
+    <!-- 02: SWITCH & SAVE CALCULATOR -->
+    <section class="card">
+      <span class="kicker">02 / Validator Intelligence · 100% Epoch Uptime</span>
+      <h2>Switch &amp; Save Calculator</h2>
+      <p class="muted">Many Starknet validators charge 5%–10% commission. See how much more STRK you keep with AdValorem at <strong>2.00%</strong>.</p>
+      <div class="row">
+        <input id="ss-strk" type="number" min="100" step="100" value="25000" placeholder="Your Staked STRK" />
+        <select id="ss-comm">
+          <option value="10">Current Fee: 10%</option>
+          <option value="8" selected>Current Fee: 8%</option>
+          <option value="5">Current Fee: 5%</option>
+          <option value="4">Current Fee: 4%</option>
+        </select>
+      </div>
+      <div class="stat-box">
+        <div class="stat"><small>Extra STRK Saved / Yr</small><strong id="ss-save">+90 STRK</strong></div>
+        <div class="stat"><small>AdValorem Validator Fee</small><strong>2.00%</strong></div>
+      </div>
+      <div class="row" style="margin-top:14px">
+        <a class="primary" style="flex:1" href="/ops/#start">Switch &amp; Stake on /ops/ →</a>
+      </div>
+      <pre id="ss-note">VALIDATOR: 0x039f301e…ff54e · 175,200 STRK self-stake · 100% attestation uptime</pre>
+    </section>
+
+    <!-- 03: FIRST 50 DELEGATORS & REFERRAL LEADERBOARD -->
+    <section class="card">
+      <span class="kicker">03 / First 50 Delegators · +10% Referral Boost</span>
+      <h2>Referral Link &amp; Points Hub</h2>
+      <p class="muted">Share your Starknet referral link. Both you and every delegator you invite earn <strong>+10% AgentNet Reward Points</strong> toward the upcoming token drop.</p>
+      <div class="row">
+        <input id="ref-in" type="text" placeholder="Paste your 0x… wallet or .stark name" />
+        <button type="button" class="primary" id="ref-copy">Copy Link</button>
+      </div>
+      <pre id="ref-out">https://starknet.advalorem.io/ops/?ref=advalorem#start</pre>
+      <div class="stat-box">
+        <div class="stat"><small>Founding Cohort</small><strong>First 50</strong></div>
+        <div class="stat"><small>Referral Boost</small><strong style="color:#b7aeff">+10% PTS</strong></div>
+      </div>
+    </section>
+  </div>
+
+  <section id="faq" class="card" style="margin-top:24px">
+    <span class="kicker">Frequently Asked Questions</span>
+    <h2>Trade, Perps &amp; Switch FAQ</h2>
+    <details open>
+      <summary>Does AdValorem ever take custody of my funds?</summary>
+      <p class="muted" style="margin:8px 0 0">No. All swaps, perps venues, and Starknet staking pools are 100% self-custodial. You sign every transaction in your own wallet and can claim rewards or unstake anytime.</p>
+    </details>
+    <details>
+      <summary>How does Switch &amp; Save work if I'm staked with another validator?</summary>
+      <p class="muted" style="margin:8px 0 0">Exit your current high-fee validator pool, then delegate to AdValorem's 2.00% pool on <a href="/ops/#start" style="color:#73ffe1">/ops/#start</a>. You immediately keep more of your staking rewards and qualify for First 50 Delegator Points.</p>
+    </details>
+    <details>
+      <summary>How are referral points tracked?</summary>
+      <p class="muted" style="margin:8px 0 0">Any visitor arriving via your <code>?ref=</code> link has their referral tag saved locally and recorded alongside their wallet handshake and staking activity on Starknet Mainnet.</p>
+    </details>
+  </section>
+
+  <footer>
+    <span>ADVALOREM · STARKNET TRADE, PERPS &amp; GROWTH HUB</span>
+    <span><a href="https://discord.gg/8AYXu7YTsz" target="_blank" rel="noopener" style="color:#73ffe1;text-decoration:none">Discord</a> · <a href="mailto:info@advalorem.io" style="color:#73ffe1;text-decoration:none">info@advalorem.io</a></span>
+  </footer>
+</div>
+
+<!-- Unified 2-Tab Connect Wallet & Cross-Chain Bridge-In Modal -->
+<div id="av-wallet-modal" style="display:none;position:fixed;inset:0;z-index:2147483000;background:rgba(2,10,18,.82);backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:16px">
+  <div style="max-width:480px;width:100%;padding:22px;border-radius:16px;background:#061624;border:1px solid rgba(77,234,200,.42);box-shadow:0 24px 64px rgba(0,0,0,.7);color:#eefaff;font-family:Inter,system-ui,sans-serif">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <div>
+        <div style="font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#4deac8;font-family:monospace">Self-Custodial · Claim &amp; Unstake Anytime</div>
+        <h3 style="margin:2px 0 0;font-size:19px;color:#fff">Connect Wallet or Bridge In</h3>
+      </div>
+      <button type="button" id="av-wm-close" style="background:none;border:0;color:#99bcc4;font-size:22px;cursor:pointer;line-height:1">×</button>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:14px">
+      <button type="button" id="av-wm-tab1" style="flex:1;padding:8px 10px;border-radius:10px;border:0;background:linear-gradient(135deg,#2dd4bf,#38bdf8);color:#03111c;font-weight:800;font-size:12.5px;cursor:pointer">Native Starknet (6)</button>
+      <button type="button" id="av-wm-tab2" style="flex:1;padding:8px 10px;border-radius:10px;border:1px solid rgba(77,234,200,.35);background:transparent;color:#cde4e8;font-weight:700;font-size:12.5px;cursor:pointer">ETH · Base · Sol · BTC</button>
+    </div>
+    <div id="av-wm-panel1" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <button type="button" class="av-wbtn" data-w="argentX" style="padding:10px 12px;border-radius:10px;border:1px solid rgba(77,234,200,.35);background:rgba(4,18,29,.9);color:#fff;font-weight:700;font-size:12.5px;cursor:pointer;text-align:left">Ready X <span style="display:block;font-size:10.5px;color:#4deac8;font-weight:500">Recommended</span></button>
+      <button type="button" class="av-wbtn" data-w="bramble" style="padding:10px 12px;border-radius:10px;border:1px solid rgba(139,124,255,.45);background:rgba(4,18,29,.9);color:#fff;font-weight:700;font-size:12.5px;cursor:pointer;text-align:left">Bramble (PQ) <span style="display:block;font-size:10.5px;color:#b7aeff;font-weight:500">Post-Quantum</span></button>
+      <button type="button" class="av-wbtn" data-w="braavos" style="padding:10px 12px;border-radius:10px;border:1px solid rgba(77,234,200,.25);background:rgba(4,18,29,.9);color:#fff;font-weight:700;font-size:12.5px;cursor:pointer;text-align:left">Braavos <span style="display:block;font-size:10.5px;color:#99bcc4;font-weight:500">Native Starknet</span></button>
+      <button type="button" class="av-wbtn" data-w="okxwallet" style="padding:10px 12px;border-radius:10px;border:1px solid rgba(77,234,200,.25);background:rgba(4,18,29,.9);color:#fff;font-weight:700;font-size:12.5px;cursor:pointer;text-align:left">OKX Wallet <span style="display:block;font-size:10.5px;color:#99bcc4;font-weight:500">Multi-Chain</span></button>
+      <button type="button" class="av-wbtn" data-w="keplr" style="padding:10px 12px;border-radius:10px;border:1px solid rgba(77,234,200,.25);background:rgba(4,18,29,.9);color:#fff;font-weight:700;font-size:12.5px;cursor:pointer;text-align:left">Keplr <span style="display:block;font-size:10.5px;color:#99bcc4;font-weight:500">Starknet + IBC</span></button>
+      <button type="button" class="av-wbtn" data-w="metamask" style="padding:10px 12px;border-radius:10px;border:1px solid rgba(240,196,117,.4);background:rgba(4,18,29,.9);color:#fff;font-weight:700;font-size:12.5px;cursor:pointer;text-align:left">MetaMask Snap <span style="display:block;font-size:10.5px;color:#f0c475;font-weight:500">Starknet inside MM</span></button>
+    </div>
+    <div id="av-wm-panel2" style="display:none;gap:8px;flex-direction:column">
+      <div style="font-size:12px;color:#cde4e8;line-height:1.45;margin-bottom:4px">Bridge ETH, USDC, SOL, or BTC straight to your own Starknet wallet via Layerswap—then stake with 1 click.</div>
+      <a href="https://layerswap.io/app/?destNetwork=STARKNET_MAINNET&destAsset=STRK" target="_blank" rel="noopener" style="display:block;padding:10px 12px;border-radius:10px;border:1px solid rgba(77,234,200,.35);background:rgba(4,18,29,.9);color:#fff;text-decoration:none;font-weight:700;font-size:12.5px">MetaMask / Rabby / Coinbase (ETH · Base · Arb → STRK) ↗</a>
+      <a href="https://layerswap.io/app/?sourceNetwork=SOLANA_MAINNET&destNetwork=STARKNET_MAINNET&destAsset=STRK" target="_blank" rel="noopener" style="display:block;padding:10px 12px;border-radius:10px;border:1px solid rgba(139,124,255,.4);background:rgba(4,18,29,.9);color:#fff;text-decoration:none;font-weight:700;font-size:12.5px">Phantom / Solflare (Solana SOL · USDC → STRK) ↗</a>
+      <a href="https://layerswap.io/app/?sourceNetwork=BITCOIN_MAINNET&destNetwork=STARKNET_MAINNET&destAsset=WBTC" target="_blank" rel="noopener" style="display:block;padding:10px 12px;border-radius:10px;border:1px solid rgba(240,196,117,.4);background:rgba(4,18,29,.9);color:#fff;text-decoration:none;font-weight:700;font-size:12.5px">Xverse / Unisat (Native Bitcoin → Starknet WBTC) ↗</a>
+    </div>
+    <div id="av-wm-status" style="margin-top:10px;font-size:11.5px;color:#73ffe1;font-family:monospace"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  // Spot / Perps tabs
+  const tSpot=document.getElementById('t-spot'), tPerps=document.getElementById('t-perps');
+  const pSpot=document.getElementById('p-spot'), pPerps=document.getElementById('p-perps');
+  tSpot.onclick=()=>{tSpot.classList.add('on');tPerps.classList.remove('on');pSpot.style.display='block';pPerps.style.display='none';};
+  tPerps.onclick=()=>{tPerps.classList.add('on');tSpot.classList.remove('on');pSpot.style.display='none';pPerps.style.display='block';};
+
+  // Avnu swap link updater
+  const swFrom=document.getElementById('sw-from'), swTo=document.getElementById('sw-to'), swAmt=document.getElementById('sw-amt'), swGo=document.getElementById('sw-go');
+  function syncSwap(){
+    const f=swFrom.value, t=swTo.value, a=Math.max(1, Number(swAmt.value||0));
+    swGo.href='https://app.avnu.fi/en?tokenFrom='+encodeURIComponent(f)+'&tokenTo='+encodeURIComponent(t)+'&amount='+encodeURIComponent(a);
+  }
+  swFrom.onchange=swTo.onchange=swAmt.oninput=syncSwap; syncSwap();
+
+  // Switch & Save calculator
+  const ssStrk=document.getElementById('ss-strk'), ssComm=document.getElementById('ss-comm'), ssSave=document.getElementById('ss-save');
+  function syncSave(){
+    const amt=Math.max(0, Number(ssStrk.value||0));
+    const cur=Number(ssComm.value||8);
+    const diff=Math.max(0, (cur - 2) / 100);
+    const saved=Math.round(amt * 0.06 * diff);
+    ssSave.textContent='+'+saved.toLocaleString()+' STRK';
+  }
+  ssStrk.oninput=ssComm.onchange=syncSave; syncSave();
+
+  // Referral generator + URL capture
+  const qp=new URLSearchParams(location.search);
+  if(qp.get('ref')) localStorage.setItem('av_ref', qp.get('ref'));
+  const refIn=document.getElementById('ref-in'), refOut=document.getElementById('ref-out'), refCopy=document.getElementById('ref-copy');
+  function syncRef(){
+    const tag=(refIn.value||'advalorem').trim().replace(/[^a-zA-Z0-9._-]/g,'').slice(0,42)||'advalorem';
+    refOut.textContent='https://starknet.advalorem.io/ops/?ref='+encodeURIComponent(tag)+'#start';
+  }
+  refIn.oninput=syncRef;
+  refCopy.onclick=()=>{
+    navigator.clipboard?.writeText(refOut.textContent);
+    refCopy.textContent='Copied';
+    setTimeout(()=>refCopy.textContent='Copy Link',1400);
+  };
+
+  // Unified 2-Tab Wallet Modal
+  const m=document.getElementById('av-wallet-modal'), p1=document.getElementById('av-wm-panel1'), p2=document.getElementById('av-wm-panel2');
+  const t1=document.getElementById('av-wm-tab1'), t2=document.getElementById('av-wm-tab2'), st=document.getElementById('av-wm-status');
+  window.openAvWalletModal=(tab)=>{m.style.display='flex';if(tab===2)t2.click();else t1.click();};
+  document.getElementById('av-wm-close').onclick=()=>{m.style.display='none';};
+  m.addEventListener('click',(e)=>{if(e.target===m)m.style.display='none';});
+  t1.onclick=()=>{p1.style.display='grid';p2.style.display='none';t1.style.background='linear-gradient(135deg,#2dd4bf,#38bdf8)';t1.style.color='#03111c';t1.style.border='0';t2.style.background='transparent';t2.style.color='#cde4e8';t2.style.border='1px solid rgba(77,234,200,.35)';};
+  t2.onclick=()=>{p1.style.display='none';p2.style.display='flex';t2.style.background='linear-gradient(135deg,#a78bfa,#38bdf8)';t2.style.color='#03111c';t2.style.border='0';t1.style.background='transparent';t1.style.color='#cde4e8';t1.style.border='1px solid rgba(77,234,200,.35)';};
+  const urls={argentX:'https://www.ready.co/',bramble:'https://www.starknet.io/',braavos:'https://braavos.app/',okxwallet:'https://www.okx.com/web3',keplr:'https://www.keplr.app/',metamask:'https://snaps.metamask.io/snap/npm/consensys/starknet-snap/'};
+  m.querySelectorAll('.av-wbtn').forEach((btn)=>{
+    btn.addEventListener('click',async()=>{
+      const k=btn.getAttribute('data-w');
+      const prov=window['starknet_'+k]||(k==='argentX'?window.starknet:null);
+      if(!prov){st.textContent='Wallet not detected — opening install page…';window.open(urls[k],' _blank','noopener');return;}
+      try{
+        st.textContent='Connecting '+k+'…';
+        if(prov.enable) await prov.enable({starknetVersion:'v5'}).catch(()=>{});
+        const addr=String(prov.account?.address||prov.selectedAddress||'');
+        if(addr){
+          const shortA=addr.slice(0,8)+'…'+addr.slice(-4);
+          document.querySelectorAll('header nav a.btn').forEach((a)=>{a.textContent=shortA;});
+          refIn.value=addr.slice(0,10); syncRef();
+        }
+        m.style.display='none';
+      }catch(e){st.textContent='Connection cancelled: '+(e?.message||e);}
+    });
+  });
+  document.querySelectorAll('header nav a.btn').forEach((a)=>{
+    if(a.textContent.toLowerCase().includes('connect')){
+      a.addEventListener('click',(e)=>{e.preventDefault();window.openAvWalletModal(1);});
+    }
+  });
+})();
+</script>
+<script src="https://assist.advalorem.io/assist.js" defer></script>
+</body>
+</html>
