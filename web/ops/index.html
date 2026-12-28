@@ -535,20 +535,27 @@ body[data-f3974-owner="yes"] #owner #sn318-review{display:inline-block!important
             <th style="padding:9px 10px">Current Validator</th>
             <th style="padding:9px 10px">Staked STRK</th>
             <th style="padding:9px 10px">Idle STRK Held</th>
+            <th style="padding:9px 10px;cursor:pointer;color:#73ffe1" id="av-sort-underearn" title="Click to sort by Under-Earning">Under-Earning (STRK / USD) ⇅</th>
             <th style="padding:9px 10px">Fee vs Ours (2%)</th>
             <th style="padding:9px 10px">Est. Overpay / Yr</th>
             <th style="padding:9px 10px;text-align:right">Solicit</th>
           </tr>
         </thead>
         <tbody id="av-del-body">
-          <tr><td colspan="8" style="padding:12px;color:#99bcc4">Loading live delegators…</td></tr>
+          <tr><td colspan="9" style="padding:12px;color:#99bcc4">Loading live delegators…</td></tr>
         </tbody>
       </table>
     </div>
   </div>
   <script>
   (function(){
-    let allRows = [], allDels = [], activeTab = 'val';
+    let allRows = [], allDels = [], activeTab = 'val', sortByUnderEarn = true, strkUsd = 0.052;
+    fetch('https://coins.llama.fi/prices/current/starknet:0x04718f5a0fc34cc1af16a1cdee98ffb20c31f5cd61d6ab07201858f4287c938d')
+      .then(r => r.ok ? r.json() : null)
+      .then(j => {
+        const p = j?.coins?.['starknet:0x04718f5a0fc34cc1af16a1cdee98ffb20c31f5cd61d6ab07201858f4287c938d']?.price;
+        if (p && Number(p) > 0) { strkUsd = Number(p); renderLb(document.getElementById('av-lb-filter')?.value || ''); }
+      }).catch(() => {});
     function renderLb(q) {
       const tb = document.getElementById('av-lb-body');
       const db = document.getElementById('av-del-body');
@@ -567,15 +574,29 @@ body[data-f3974-owner="yes"] #owner #sn318-review{display:inline-block!important
         }).join('');
       }
       if (db && allDels.length) {
-        const dlist = needle ? allDels.filter(d => String(d.name||'').toLowerCase().includes(needle) || String(d.address||'').toLowerCase().includes(needle) || String(d.validator_address||'').toLowerCase().includes(needle)) : allDels;
-        db.innerHTML = dlist.map(d => {
+        let dlist = needle ? allDels.filter(d => String(d.name||'').toLowerCase().includes(needle) || String(d.address||'').toLowerCase().includes(needle) || String(d.validator_address||'').toLowerCase().includes(needle)) : allDels.slice();
+        if (sortByUnderEarn) {
+          dlist.sort((a, b) => (Number(b.idle_strk || 0) * 0.0588) - (Number(a.idle_strk || 0) * 0.0588));
+        }
+        db.innerHTML = dlist.map((d, idx) => {
           const stk = d.staked_strk > 0 ? Math.round(d.staked_strk).toLocaleString() + ' STRK' : '—';
           const idl = d.idle_strk > 0 ? Math.round(d.idle_strk).toLocaleString() + ' STRK' : '—';
+          const ueStrk = Number(d.idle_strk || 0) * 0.0588;
+          const ueUsd = ueStrk * strkUsd;
+          const ueTxt = ueStrk >= 1 ? (Math.round(ueStrk).toLocaleString() + ' STRK <span style="color:#f0c475">($' + Math.round(ueUsd).toLocaleString() + '/yr)</span>') : '—';
           const gap = Math.max(0, Number(d.commission_pct) - 2).toFixed(2);
           const ovp = d.overpay_strk_yr > 0 ? ('+' + Number(d.overpay_strk_yr).toLocaleString(undefined,{maximumFractionDigits:1}) + ' STRK/yr') : '—';
-          return '<tr style="border-bottom:1px solid rgba(77,234,200,.11)"><td style="padding:8px 10px;color:#99bcc4">#'+d.rank+'</td><td style="padding:8px 10px"><a href="'+d.voyager_url+'" target="_blank" rel="noopener" style="color:#eefaff;text-decoration:none">'+d.name+' ↗</a></td><td style="padding:8px 10px"><a href="'+d.validator_voyager_url+'" target="_blank" rel="noopener" style="color:#99bcc4;text-decoration:none">'+d.validator+' ↗</a></td><td style="padding:8px 10px;color:#eefaff">'+stk+'</td><td style="padding:8px 10px;color:#b7aeff">'+idl+'</td><td style="padding:8px 10px;color:#f0c475">'+Number(d.commission_pct).toFixed(2)+'% (+'+gap+'%)</td><td style="padding:8px 10px;color:#ff8a8a;font-weight:700">'+ovp+'</td><td style="padding:8px 10px;text-align:right"><button type="button" onclick="navigator.clipboard&&navigator.clipboard.writeText(\''+d.ref_url+'\');this.textContent=\'Copied\';setTimeout(()=>this.textContent=\'Copy Ref\',1200)" style="padding:4px 9px;border-radius:7px;border:1px solid rgba(77,234,200,.35);background:transparent;color:#73ffe1;font-size:11px;cursor:pointer">Copy Ref</button></td></tr>';
+          return '<tr style="border-bottom:1px solid rgba(77,234,200,.11)"><td style="padding:8px 10px;color:#99bcc4">#'+(idx+1)+'</td><td style="padding:8px 10px"><a href="'+d.voyager_url+'" target="_blank" rel="noopener" style="color:#eefaff;text-decoration:none">'+d.name+' ↗</a></td><td style="padding:8px 10px"><a href="'+d.validator_voyager_url+'" target="_blank" rel="noopener" style="color:#99bcc4;text-decoration:none">'+d.validator+' ↗</a></td><td style="padding:8px 10px;color:#eefaff">'+stk+'</td><td style="padding:8px 10px;color:#b7aeff">'+idl+'</td><td style="padding:8px 10px;color:#ff9e7d;font-weight:700">'+ueTxt+'</td><td style="padding:8px 10px;color:#f0c475">'+Number(d.commission_pct).toFixed(2)+'% (+'+gap+'%)</td><td style="padding:8px 10px;color:#ff8a8a;font-weight:700">'+ovp+'</td><td style="padding:8px 10px;text-align:right"><button type="button" onclick="navigator.clipboard&&navigator.clipboard.writeText(\''+d.ref_url+'\');this.textContent=\'Copied\';setTimeout(()=>this.textContent=\'Copy Ref\',1200)" style="padding:4px 9px;border-radius:7px;border:1px solid rgba(77,234,200,.35);background:transparent;color:#73ffe1;font-size:11px;cursor:pointer">Copy Ref</button></td></tr>';
         }).join('');
       }
+    }
+    const sortHdr = document.getElementById('av-sort-underearn');
+    if (sortHdr) {
+      sortHdr.onclick = () => {
+        sortByUnderEarn = !sortByUnderEarn;
+        sortHdr.textContent = sortByUnderEarn ? 'Under-Earning (STRK / USD) ↓' : 'Under-Earning (STRK / USD) ⇅';
+        renderLb(document.getElementById('av-lb-filter')?.value || '');
+      };
     }
     const tVal = document.getElementById('av-lb-tab-val'), tDel = document.getElementById('av-lb-tab-del');
     const wVal = document.getElementById('av-lb-wrap-val'), wDel = document.getElementById('av-lb-wrap-del');
