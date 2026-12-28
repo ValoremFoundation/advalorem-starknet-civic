@@ -91,6 +91,31 @@ def resolve_starknet_id(addr_hex: str) -> str:
         return ""
 
 
+def resolve_starknet_socials(domain: str) -> dict[str, str]:
+    """Query Starknet ID domain_to_data for linked X/Twitter, Discord, and GitHub handles."""
+    out = {"twitter": "", "discord": "", "github": ""}
+    if not domain:
+        return out
+    try:
+        url = f"https://api.starknet.id/domain_to_data?domain={domain}"
+        req = urllib.request.Request(url, headers={"User-Agent": "AdValorem-Indexer/1.0"})
+        with urllib.request.urlopen(req, timeout=5) as resp:
+            body = json.loads(resp.read().decode("utf-8"))
+        # Starknet ID returns verifier_data or top-level keys depending on version
+        for k in ("twitter", "discord", "github"):
+            val = body.get(k) or ""
+            if isinstance(val, (int, str)) and str(val).strip():
+                out[k] = str(val).strip()
+        for item in body.get("verifier_data", []) if isinstance(body.get("verifier_data"), list) else []:
+            field = str(item.get("field", "")).lower()
+            val = str(item.get("data", "")).strip()
+            if field in out and val:
+                out[field] = val
+    except Exception:
+        pass
+    return out
+
+
 def norm_hex(val: str) -> str:
     try:
         return "0x" + hex(int(val, 16))[2:].zfill(64)
@@ -133,10 +158,13 @@ def init_db(db_path: Path) -> sqlite3.Connection:
     )
     # Safe schema migration for existing DBs
     for tbl in ("validators", "delegators"):
-        try:
-            conn.execute(f"ALTER TABLE {tbl} ADD COLUMN idle_strk REAL DEFAULT 0")
-        except sqlite3.OperationalError:
-            pass
+        for col in ("idle_strk REAL DEFAULT 0", "twitter_handle TEXT DEFAULT ''", "discord_handle TEXT DEFAULT ''", "github_handle TEXT DEFAULT ''"):
+            try:
+                conn.execute(f"ALTER TABLE {tbl} ADD COLUMN {col}")
+            except sqlite3.OperationalError:
+                pass
+    # Purge legacy STRK token contract row if present
+    conn.execute("DELETE FROM delegators WHERE wallet_address = ?", (STRK_TOKEN,))
     conn.commit()
     return conn
 
@@ -213,25 +241,36 @@ def parse_and_store(conn: sqlite3.Connection, events: list[dict[str, Any]], reso
                         "last_block": blk,
                     }
 
-    # Resolve .stark domains and live idle STRK balances for top validators and delegators
-    for v in sorted(validators.values(), key=lambda x: x["event_count"], reverse=True)[:40]:
+    # Resolve .stark domains, social handles (X/Discord/GitHub), and live idle STRK balances
+    for v in sorted(validators.values(), key=lambda x: x["event_count"], reverse=True)[:50]:
         v["idle_strk"] = fetch_strk_balance(v["staker_address"])
         if resolve_ids:
-            v["stark_domain"] = resolve_starknet_id(v["staker_address"])
-    for d in sorted(delegators.values(), key=lambda x: x["estimated_strk"], reverse=True)[:40]:
+            dom = resolve_starknet_id(v["staker_address"])
+            v["stark_domain"] = dom
+            if dom:
+                soc = resolve_starknet_socials(dom)
+                v["twitter_handle"], v["discord_handle"], v["github_handle"] = soc["twitter"], soc["discord"], soc["github"]
+    for d in sorted(delegators.values(), key=lambda x: x["estimated_strk"], reverse=True)[:80]:
         d["idle_strk"] = fetch_strk_balance(d["wallet_address"])
         if resolve_ids:
-            d["stark_domain"] = resolve_starknet_id(d["wallet_address"])
+            dom = resolve_starknet_id(d["wallet_address"])
+            d["stark_domain"] = dom
+            if dom:
+                soc = resolve_starknet_socials(dom)
+                d["twitter_handle"], d["discord_handle"], d["github_handle"] = soc["twitter"], soc["discord"], soc["github"]
 
     for v in validators.values():
         conn.execute(
             """
-            INSERT INTO validators (staker_address, stark_domain, commission_bps, pool_address, event_count, idle_strk, last_block, updated_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO validators (staker_address, stark_domain, commission_bps, pool_address, event_count, idle_strk, twitter_handle, discord_handle, github_handle, last_block, updated_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(staker_address) DO UPDATE SET
                 stark_domain=CASE WHEN excluded.stark_domain != '' THEN excluded.stark_domain ELSE validators.stark_domain END,
                 event_count=validators.event_count + excluded.event_count,
                 idle_strk=CASE WHEN excluded.idle_strk > 0 THEN excluded.idle_strk ELSE validators.idle_strk END,
+                twitter_handle=CASE WHEN excluded.twitter_handle != '' THEN excluded.twitter_handle ELSE validators.twitter_handle END,
+                discord_handle=CASE WHEN excluded.discord_handle != '' THEN excluded.discord_handle ELSE validators.discord_handle END,
+                github_handle=CASE WHEN excluded.github_handle != '' THEN excluded.github_handle ELSE validators.github_handle END,
                 last_block=MAX(validators.last_block, excluded.last_block),
                 updated_at=excluded.updated_at
             """,
@@ -242,6 +281,9 @@ def parse_and_store(conn: sqlite3.Connection, events: list[dict[str, Any]], reso
                 v["pool_address"],
                 v["event_count"],
                 v.get("idle_strk", 0.0),
+                v.get("twitter_handle", ""),
+                v.get("discord_handle", ""),
+                v.get("github_handle", ""),
                 v["last_block"],
                 now,
             ),
@@ -250,12 +292,15 @@ def parse_and_store(conn: sqlite3.Connection, events: list[dict[str, Any]], reso
     for d in delegators.values():
         conn.execute(
             """
-            INSERT INTO delegators (wallet_address, stark_domain, pool_address, validator_address, estimated_strk, idle_strk, current_commission_bps, annual_savings_strk, last_block, updated_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO delegators (wallet_address, stark_domain, pool_address, validator_address, estimated_strk, idle_strk, twitter_handle, discord_handle, github_handle, current_commission_bps, annual_savings_strk, last_block, updated_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(wallet_address) DO UPDATE SET
                 stark_domain=CASE WHEN excluded.stark_domain != '' THEN excluded.stark_domain ELSE delegators.stark_domain END,
                 estimated_strk=MAX(delegators.estimated_strk, excluded.estimated_strk),
                 idle_strk=CASE WHEN excluded.idle_strk > 0 THEN excluded.idle_strk ELSE delegators.idle_strk END,
+                twitter_handle=CASE WHEN excluded.twitter_handle != '' THEN excluded.twitter_handle ELSE delegators.twitter_handle END,
+                discord_handle=CASE WHEN excluded.discord_handle != '' THEN excluded.discord_handle ELSE delegators.discord_handle END,
+                github_handle=CASE WHEN excluded.github_handle != '' THEN excluded.github_handle ELSE delegators.github_handle END,
                 annual_savings_strk=MAX(delegators.annual_savings_strk, excluded.annual_savings_strk),
                 last_block=MAX(delegators.last_block, excluded.last_block),
                 updated_at=excluded.updated_at
@@ -267,6 +312,9 @@ def parse_and_store(conn: sqlite3.Connection, events: list[dict[str, Any]], reso
                 d["validator_address"],
                 d["estimated_strk"],
                 d.get("idle_strk", 0.0),
+                d.get("twitter_handle", ""),
+                d.get("discord_handle", ""),
+                d.get("github_handle", ""),
                 d["current_commission_bps"],
                 d["annual_savings_strk"],
                 d["last_block"],
@@ -299,6 +347,24 @@ def export_reports(conn: sqlite3.Connection, out_dir: Path, from_block: int, to_
         for r in rows:
             ref_tag = r[1] if r[1] else r[0][:10]
             w.writerow([r[0], r[1], r[2], r[3], r[4], f"{r[5]/100:.2f}%", r[6], r[7], f"https://starknet.advalorem.io/trade/?ref={ref_tag}"])
+
+    # Export dedicated contactable_delegators.csv (resolved .stark or X/Discord/GitHub)
+    contact_rows = conn.execute(
+        """
+        SELECT wallet_address, stark_domain, twitter_handle, discord_handle, github_handle, estimated_strk, idle_strk, last_block
+        FROM delegators
+        WHERE (stark_domain != '' OR twitter_handle != '' OR discord_handle != '' OR github_handle != '')
+          AND validator_address != ?
+        ORDER BY (estimated_strk + idle_strk) DESC
+        """,
+        (ADVALOREM_VALIDATOR,),
+    ).fetchall()
+    with (out_dir / "contactable_delegators.csv").open("w", newline="", encoding="utf-8") as cf:
+        cw = csv.writer(cf)
+        cw.writerow(["wallet_address", "stark_domain", "twitter_x", "discord", "github", "staked_strk", "idle_strk", "last_block", "referral_url"])
+        for cr in contact_rows:
+            ref_tag = cr[1] if cr[1] else cr[0][:10]
+            cw.writerow([cr[0], cr[1], cr[2], cr[3], cr[4], cr[5], cr[6], cr[7], f"https://starknet.advalorem.io/trade/?ref={ref_tag}"])
 
     val_rows = conn.execute(
         """
