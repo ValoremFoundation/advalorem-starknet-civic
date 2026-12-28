@@ -498,7 +498,7 @@ body[data-f3974-owner="yes"] #owner #sn318-review{display:inline-block!important
 <div id="sn321-owner-actions">
 <div aria-label="Validator status" class="metrics"><div class="metric"><small>Wallet STRK</small><b id="sn318-balance">—</b></div><div class="metric"><small>Self-Stake</small><b id="sn318-allowance">—</b></div><div class="metric"><small>Unclaimed Rewards</small><b id="sn318-registered">Checking</b></div><div class="metric"><small>Delegation Pool</small><b id="sn318-pool">Checking</b></div></div>
 <div class="owner-primary">
-<div class="panel owner-wallet"><span class="panel-kicker">01 / Identity</span><h3>Ready X · owner status</h3><p id="sn318-walletstate">Connect Ready X on Starknet mainnet.</p><div class="button-line"><button id="sn318-argent">Connect Ready X</button></div><button class="secondary tertiary" id="sn318-refresh">Refresh chain status</button><p class="small" id="sn318-rpc">Read-only mainnet RPC · /ops/rpc</p><div aria-label="Network diagnostics" class="technical"><pre id="sn318-chain">Waiting for on-chain data.</pre></div></div>
+<div class="panel owner-wallet"><span class="panel-kicker">01 / Identity</span><h3>Ready X · owner status</h3><p id="sn318-walletstate">Connect Ready X on Starknet mainnet.</p><div class="button-line"><button id="sn318-argent">Connect Wallet / Bridge In</button></div><button class="secondary tertiary" id="sn318-refresh">Refresh chain status</button><p class="small" id="sn318-rpc">Read-only mainnet RPC · /ops/rpc</p><div aria-label="Network diagnostics" class="technical"><pre id="sn318-chain">Waiting for on-chain data.</pre></div></div>
 <div class="panel owner-register"><span class="panel-kicker">02 / Primary action</span><h3>Register your validator</h3><p>Self-stake <strong>20,000 STRK</strong> through the official staking contract. Tokens are never sent to your operator wallet.</p><div class="button-line"><button id="sn318-review">Review registration</button><button disabled="" id="sn318-register">Register with Ready X</button></div><pre id="sn318-registration">No transaction prepared.</pre></div>
 </div>
 <div class="owner-more"><div class="grid">
@@ -1628,94 +1628,7 @@ function renderDelegator(){
 renderDelegator();setInterval(renderDelegator,1500);
 })();
 </script>
-<script id="f435-bramble-wallet">
-(()=>{'use strict';
-const WALLETS=[
-  {id:'bramble',label:'Connect Bramble (Quantum-Ready)',keys:['starknet_bramble'],rx:/bramble/i,url:'https://bramble.fi/'},
-  {id:'braavos',label:'Connect Braavos',keys:['starknet_braavos'],rx:/braavos/i,url:'https://braavos.app/'},
-  {id:'okx',label:'Connect OKX',keys:['starknet_okxwallet','okxwallet'],rx:/okx/i,url:'https://www.okx.com/web3'},
-  {id:'keplr',label:'Connect Keplr',keys:['starknet_keplr'],rx:/keplr/i,url:'https://www.keplr.app/'}
-];
-function findProvider(cfg){
-  for(const k of cfg.keys){if(window[k])return window[k];}
-  for(const k of Object.keys(window)){
-    if(k.startsWith('starknet')){
-      const p=window[k];
-      if(p&&cfg.rx.test(String(p.id||p.name||k)))return p;
-    }
-  }
-  return null;
-}
-function waitForProvider(cfg,ms=600){
-  const cur=findProvider(cfg);
-  if(cur)return Promise.resolve(cur);
-  return new Promise(res=>{
-    let done=false;
-    const finish=()=>{if(done)return;done=true;res(findProvider(cfg));};
-    window.addEventListener('starknet#initialized',finish,{once:true});
-    setTimeout(finish,ms);
-  });
-}
-function wrapWallet(w,addr,id){
-  if(w.account&&typeof w.account.execute==='function')return w;
-  return {
-    id,
-    selectedAddress:addr,
-    request:w.request.bind(w),
-    account:{
-      address:addr,
-      execute:async(calls)=>{
-        const mapped=calls.map(c=>({
-          contract_address:c.contractAddress||c.contract_address,
-          entry_point:c.entrypoint||c.entry_point,
-          calldata:c.calldata||[]
-        }));
-        const res=await w.request({type:'wallet_addInvokeTransaction',params:{calls:mapped}});
-        return {transaction_hash:res?.transaction_hash||res};
-      }
-    }
-  };
-}
-function inject(){
-  const bar=document.getElementById('f3974-public-wallet');
-  const actions=bar?.querySelector('.f3974-actions');
-  if(!actions||document.getElementById('f435-bramble-btn'))return;
-  for(const cfg of WALLETS){
-    const btn=document.createElement('button');
-    btn.id='f435-'+cfg.id+'-btn';
-    btn.type='button';
-    btn.textContent=cfg.label;
-    btn.style.cssText='background:#103846;color:#7ee0d2;border:1px solid #2f6c74;border-radius:8px;padding:10px 14px;font-weight:600;cursor:pointer';
-    btn.onclick=async()=>{
-      const st=bar.querySelector('p:last-of-type')||document.getElementById('f419-status');
-      const w=await waitForProvider(cfg,600);
-      if(!w){
-        window.open(cfg.url,'_blank','noopener');
-        if(st)st.innerHTML=cfg.label.replace('Connect ','')+' not detected — opened <a href="'+cfg.url+'" target="_blank" rel="noopener" style="color:#54e0c8">'+cfg.url+'</a>. If just installed, reload (Cmd+Shift+R) and click again.';
-        return;
-      }
-      try{
-        let addr='';
-        if(typeof w.enable==='function'){await w.enable();addr=String(w?.account?.address||w?.selectedAddress||'');}
-        if(!addr&&typeof w.request==='function'){
-          const accts=await w.request({type:'wallet_requestAccounts'});
-          addr=String((Array.isArray(accts)?accts[0]:accts)||w?.account?.address||w?.selectedAddress||'');
-        }
-        if(!addr)throw new Error('No account returned');
-        window.__avActiveWallet=wrapWallet(w,addr,cfg.id);
-        if(st)st.textContent='Connected via '+cfg.id.toUpperCase()+': '+addr.slice(0,10)+'…'+addr.slice(-6)+' (SN_MAIN)';
-      }catch(e){
-        if(st)st.textContent=cfg.id.toUpperCase()+' connection failed: '+String(e?.message||e);
-      }
-    };
-    actions.appendChild(btn);
-  }
-}
-new MutationObserver(inject).observe(document.documentElement,{childList:true,subtree:true});
-document.addEventListener('DOMContentLoaded',inject);
-setTimeout(inject,800);
-})();
-</script>
+
 <script id="f441-avnu-zap">
 (()=>{'use strict';
 const OWNER='0x039f301ea4c44c3fa15c23aa41a49a57ad6f406cd8422b69752f0611c84ff54e';
@@ -1965,6 +1878,7 @@ setTimeout(inject,900);
     });
   });
   // Hook top-nav "Connect wallet" button on every page to open the unified 2-tab modal
+  document.querySelectorAll('button').forEach((b) => { if (b.textContent.includes('Connect Wallet / Bridge In')) b.addEventListener('click', (e) => { e.preventDefault(); e.stopImmediatePropagation(); window.openAvWalletModal(1); }, true); });
   document.querySelectorAll('header nav a.btn').forEach((a) => {
     if (a.textContent.toLowerCase().includes('connect')) {
       a.addEventListener('click', (e) => { e.preventDefault(); window.openAvWalletModal(1); });
