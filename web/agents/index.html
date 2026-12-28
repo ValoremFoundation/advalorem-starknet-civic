@@ -279,5 +279,98 @@ document.getElementById('copy-api').onclick=()=>{
   </div>
 </section>
 
+
+<!-- AdValorem Unified 2-Tab Connect Wallet & Cross-Chain Bridge-In Modal -->
+<div id="av-wallet-modal" style="display:none;position:fixed;inset:0;z-index:2147483000;background:rgba(2,10,18,.82);backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:16px">
+  <div style="max-width:480px;width:100%;padding:22px;border-radius:16px;background:#061624;border:1px solid rgba(77,234,200,.42);box-shadow:0 24px 64px rgba(0,0,0,.7);color:#eefaff;font-family:Inter,system-ui,sans-serif">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <div>
+        <div style="font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#4deac8;font-family:monospace">Self-Custodial · Claim &amp; Unstake Anytime</div>
+        <h3 style="margin:2px 0 0;font-size:19px;color:#fff">Connect Wallet or Bridge In</h3>
+      </div>
+      <button type="button" id="av-wm-close" style="background:none;border:0;color:#99bcc4;font-size:22px;cursor:pointer;line-height:1">×</button>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:14px">
+      <button type="button" id="av-wm-tab1" style="flex:1;padding:8px 10px;border-radius:10px;border:0;background:linear-gradient(135deg,#2dd4bf,#38bdf8);color:#03111c;font-weight:800;font-size:12.5px;cursor:pointer">Native Starknet (6)</button>
+      <button type="button" id="av-wm-tab2" style="flex:1;padding:8px 10px;border-radius:10px;border:1px solid rgba(77,234,200,.35);background:transparent;color:#cde4e8;font-weight:700;font-size:12.5px;cursor:pointer">ETH · Base · Sol · BTC</button>
+    </div>
+    <div id="av-wm-panel1" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <button type="button" class="av-wbtn" data-w="argentX" style="padding:10px 12px;border-radius:10px;border:1px solid rgba(77,234,200,.35);background:rgba(4,18,29,.9);color:#fff;font-weight:700;font-size:12.5px;cursor:pointer;text-align:left">Ready X <span style="display:block;font-size:10.5px;color:#4deac8;font-weight:500">Recommended</span></button>
+      <button type="button" class="av-wbtn" data-w="bramble" style="padding:10px 12px;border-radius:10px;border:1px solid rgba(139,124,255,.45);background:rgba(4,18,29,.9);color:#fff;font-weight:700;font-size:12.5px;cursor:pointer;text-align:left">Bramble (PQ) <span style="display:block;font-size:10.5px;color:#b7aeff;font-weight:500">Post-Quantum</span></button>
+      <button type="button" class="av-wbtn" data-w="braavos" style="padding:10px 12px;border-radius:10px;border:1px solid rgba(77,234,200,.25);background:rgba(4,18,29,.9);color:#fff;font-weight:700;font-size:12.5px;cursor:pointer;text-align:left">Braavos <span style="display:block;font-size:10.5px;color:#99bcc4;font-weight:500">Native Starknet</span></button>
+      <button type="button" class="av-wbtn" data-w="okxwallet" style="padding:10px 12px;border-radius:10px;border:1px solid rgba(77,234,200,.25);background:rgba(4,18,29,.9);color:#fff;font-weight:700;font-size:12.5px;cursor:pointer;text-align:left">OKX Wallet <span style="display:block;font-size:10.5px;color:#99bcc4;font-weight:500">Multi-Chain</span></button>
+      <button type="button" class="av-wbtn" data-w="keplr" style="padding:10px 12px;border-radius:10px;border:1px solid rgba(77,234,200,.25);background:rgba(4,18,29,.9);color:#fff;font-weight:700;font-size:12.5px;cursor:pointer;text-align:left">Keplr <span style="display:block;font-size:10.5px;color:#99bcc4;font-weight:500">Starknet + IBC</span></button>
+      <button type="button" class="av-wbtn" data-w="metamask" style="padding:10px 12px;border-radius:10px;border:1px solid rgba(240,196,117,.4);background:rgba(4,18,29,.9);color:#fff;font-weight:700;font-size:12.5px;cursor:pointer;text-align:left">MetaMask Snap <span style="display:block;font-size:10.5px;color:#f0c475;font-weight:500">Starknet inside MM</span></button>
+    </div>
+    <div id="av-wm-panel2" style="display:none;gap:8px;flex-direction:column">
+      <div style="font-size:12px;color:#cde4e8;line-height:1.45;margin-bottom:4px">Bridge ETH, USDC, SOL, or BTC straight to your own Starknet wallet via Layerswap—then stake with 1 click. 100% self-custodial; unstake anytime.</div>
+      <a href="https://layerswap.io/app/?destNetwork=STARKNET_MAINNET&destAsset=STRK" target="_blank" rel="noopener" style="display:block;padding:10px 12px;border-radius:10px;border:1px solid rgba(77,234,200,.35);background:rgba(4,18,29,.9);color:#fff;text-decoration:none;font-weight:700;font-size:12.5px">MetaMask / Rabby / Coinbase (ETH · Base · Arb → STRK) ↗</a>
+      <a href="https://layerswap.io/app/?sourceNetwork=SOLANA_MAINNET&destNetwork=STARKNET_MAINNET&destAsset=STRK" target="_blank" rel="noopener" style="display:block;padding:10px 12px;border-radius:10px;border:1px solid rgba(139,124,255,.4);background:rgba(4,18,29,.9);color:#fff;text-decoration:none;font-weight:700;font-size:12.5px">Phantom / Solflare (Solana SOL · USDC → STRK) ↗</a>
+      <a href="https://layerswap.io/app/?sourceNetwork=BITCOIN_MAINNET&destNetwork=STARKNET_MAINNET&destAsset=WBTC" target="_blank" rel="noopener" style="display:block;padding:10px 12px;border-radius:10px;border:1px solid rgba(240,196,117,.4);background:rgba(4,18,29,.9);color:#fff;text-decoration:none;font-weight:700;font-size:12.5px">Xverse / Unisat (Native Bitcoin → Starknet WBTC) ↗</a>
+    </div>
+    <div id="av-wm-status" style="margin-top:10px;font-size:11.5px;color:#73ffe1;font-family:monospace"></div>
+  </div>
+</div>
+<script>
+(function(){
+  const m = document.getElementById('av-wallet-modal');
+  if (!m) return;
+  const p1 = document.getElementById('av-wm-panel1'), p2 = document.getElementById('av-wm-panel2');
+  const t1 = document.getElementById('av-wm-tab1'), t2 = document.getElementById('av-wm-tab2');
+  const st = document.getElementById('av-wm-status');
+  window.openAvWalletModal = function(tab) {
+    m.style.display = 'flex';
+    if (tab === 2) { t2.click(); } else { t1.click(); }
+  };
+  document.getElementById('av-wm-close').onclick = () => { m.style.display = 'none'; };
+  m.addEventListener('click', (e) => { if (e.target === m) m.style.display = 'none'; });
+  t1.onclick = () => {
+    p1.style.display = 'grid'; p2.style.display = 'none';
+    t1.style.background = 'linear-gradient(135deg,#2dd4bf,#38bdf8)'; t1.style.color = '#03111c'; t1.style.border = '0';
+    t2.style.background = 'transparent'; t2.style.color = '#cde4e8'; t2.style.border = '1px solid rgba(77,234,200,.35)';
+  };
+  t2.onclick = () => {
+    p1.style.display = 'none'; p2.style.display = 'flex';
+    t2.style.background = 'linear-gradient(135deg,#a78bfa,#38bdf8)'; t2.style.color = '#03111c'; t2.style.border = '0';
+    t1.style.background = 'transparent'; t1.style.color = '#cde4e8'; t1.style.border = '1px solid rgba(77,234,200,.35)';
+  };
+  const urls = {
+    argentX: 'https://www.ready.co/',
+    bramble: 'https://www.starknet.io/',
+    braavos: 'https://braavos.app/',
+    okxwallet: 'https://www.okx.com/web3',
+    keplr: 'https://www.keplr.app/',
+    metamask: 'https://snaps.metamask.io/snap/npm/consensys/starknet-snap/'
+  };
+  m.querySelectorAll('.av-wbtn').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const k = btn.getAttribute('data-w');
+      const prov = window['starknet_' + k] || (k === 'argentX' ? window.starknet : null);
+      if (!prov) {
+        st.innerHTML = 'Wallet not detected — opening install page…';
+        window.open(urls[k] || 'https://www.ready.co/', '_blank', 'noopener');
+        return;
+      }
+      try {
+        st.textContent = 'Connecting ' + k + '…';
+        if (prov.enable) await prov.enable({ starknetVersion: 'v5' }).catch(() => {});
+        window.__opsWallet = prov;
+        window.__civicWallet = prov;
+        const addr = String(prov.account?.address || prov.selectedAddress || '');
+        if (addr && window.__refreshCivicBalances) window.__refreshCivicBalances(addr);
+        st.textContent = addr ? ('Connected: ' + addr.slice(0, 10) + '…' + addr.slice(-6)) : 'Connected!';
+        setTimeout(() => { m.style.display = 'none'; }, 700);
+      } catch (e) { st.textContent = 'Connection cancelled: ' + (e?.message || e); }
+    });
+  });
+  // Hook top-nav "Connect wallet" button on every page to open the unified 2-tab modal
+  document.querySelectorAll('header nav a.btn').forEach((a) => {
+    if (a.textContent.toLowerCase().includes('connect')) {
+      a.addEventListener('click', (e) => { e.preventDefault(); window.openAvWalletModal(1); });
+    }
+  });
+})();
+</script>
+
 </body>
 </html>
