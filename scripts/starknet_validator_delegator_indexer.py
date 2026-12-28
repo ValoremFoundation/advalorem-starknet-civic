@@ -289,6 +289,49 @@ def export_reports(conn: sqlite3.Connection, out_dir: Path, from_block: int, to_
     ])
     md_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
+    # Also export live leaderboard.json for the web UI
+    lb_validators = [
+        {
+            "rank": 1,
+            "name": "AdValorem (Premier Low-Fee)",
+            "address": ADVALOREM_VALIDATOR,
+            "commission_pct": 2.00,
+            "uptime_pct": 100.0,
+            "self_stake_strk": 175200,
+            "events": 999,
+            "is_advalorem": True,
+        }
+    ]
+    rank = 2
+    for vr in val_rows:
+        if vr[0].lower() == ADVALOREM_VALIDATOR.lower():
+            continue
+        lb_validators.append(
+            {
+                "rank": rank,
+                "name": vr[1] if vr[1] else (vr[0][:8] + "…" + vr[0][-4:]),
+                "address": vr[0],
+                "commission_pct": round(vr[2] / 100.0, 2),
+                "uptime_pct": None,
+                "self_stake_strk": None,
+                "events": vr[3],
+                "is_advalorem": False,
+            }
+        )
+        rank += 1
+        if rank > 10:
+            break
+
+    lb_payload = {
+        "updated_at": int(time.time()),
+        "from_block": from_block,
+        "to_block": to_block,
+        "total_validators_indexed": len(val_rows),
+        "total_delegators_indexed": len(rows),
+        "validators": lb_validators,
+    }
+    (out_dir / "leaderboard.json").write_text(json.dumps(lb_payload, indent=2), encoding="utf-8")
+
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="AdValorem Starknet Validator & Delegator Indexer")

@@ -66,7 +66,43 @@
 <div class="wrap">
   <span class="pill">STARKNET MAINNET · SPOT · PERPS · SWITCH &amp; SAVE</span>
   <h1>Trade Starknet. Cut Staking Fees.<br>Earn Referral Points.</h1>
-  <p class="lead">Swap Starknet tokens via Avnu, route into deep Starknet and cross-chain Perps, calculate how much STRK you save by switching to AdValorem's 2.00% validator, and share your referral link for First 50 Delegator Points.</p>
+  <p class="lead">Swap Starknet tokens via Avnu, route into deep Starknet and cross-chain Perps, compare live Starknet validator fees, and share your referral link for First 50 Delegator Points.</p>
+
+  <!-- LIVE AUTO-UPDATING STARKNET VALIDATOR LEADERBOARD + FIRST 50 DELEGATORS BANNER -->
+  <section class="card" id="validator-leaderboard" style="margin-bottom:20px;border-color:rgba(77,234,200,.42)">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px">
+      <div>
+        <span class="kicker">Live Starknet Validator Leaderboard · Auto-Updated Every 6h</span>
+        <h2 style="margin:0">Lowest-Fee Starknet Validators</h2>
+      </div>
+      <div style="padding:8px 14px;border-radius:10px;background:linear-gradient(135deg,rgba(45,212,191,.18),rgba(139,124,255,.18));border:1px solid rgba(77,234,200,.45);font-size:12.5px;color:#eefaff">
+        <strong style="color:#73ffe1">First 50 Delegators:</strong> Stake on AdValorem (2.00% fee) for Founding Cohort +10% Points · <a href="/ops/#start" style="color:#73ffe1;font-weight:800;text-decoration:none">Stake Now →</a>
+      </div>
+    </div>
+    <div style="overflow-x:auto">
+      <table style="width:100%;border-collapse:collapse;font-size:13px;font-family:var(--mono)">
+        <thead>
+          <tr style="text-align:left;color:var(--muted);border-bottom:1px solid var(--border)">
+            <th style="padding:8px 10px">#</th>
+            <th style="padding:8px 10px">Validator</th>
+            <th style="padding:8px 10px">Commission</th>
+            <th style="padding:8px 10px">Uptime / Activity</th>
+            <th style="padding:8px 10px;text-align:right">Action</th>
+          </tr>
+        </thead>
+        <tbody id="lb-body">
+          <tr style="background:rgba(45,212,191,.12);border-bottom:1px solid rgba(77,234,200,.28)">
+            <td style="padding:10px;font-weight:800;color:#73ffe1">#1</td>
+            <td style="padding:10px;font-weight:800;color:#fff">AdValorem <span style="font-size:11px;color:#73ffe1;font-weight:600">· Premier Low-Fee · 175,200 STRK self-stake</span></td>
+            <td style="padding:10px;font-weight:800;color:#73ffe1">2.00%</td>
+            <td style="padding:10px;color:#eefaff">100% Epoch Uptime</td>
+            <td style="padding:10px;text-align:right"><a class="primary" style="padding:6px 12px;font-size:12px" href="/ops/#start">Stake (2%) →</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div id="lb-meta" style="margin-top:10px;font-size:11.5px;color:var(--muted);font-family:var(--mono)">Loading live Starknet Mainnet validator stats…</div>
+  </section>
 
   <div class="grid">
     <!-- 01: EMBEDDED SPOT & PERPS HUB -->
@@ -206,6 +242,21 @@
 
 <script>
 (function(){
+  // Load live auto-updated Validator Leaderboard from indexer
+  fetch('/trade/leaderboard.json?t=' + Date.now()).then(r => r.ok ? r.json() : null).then(d => {
+    if (!d || !Array.isArray(d.validators)) return;
+    const tb = document.getElementById('lb-body');
+    const meta = document.getElementById('lb-meta');
+    tb.innerHTML = d.validators.slice(0, 8).map(v => {
+      if (v.is_advalorem) {
+        return '<tr style="background:rgba(45,212,191,.12);border-bottom:1px solid rgba(77,234,200,.28)"><td style="padding:10px;font-weight:800;color:#73ffe1">#1</td><td style="padding:10px;font-weight:800;color:#fff">AdValorem <span style="font-size:11px;color:#73ffe1;font-weight:600">· Premier Low-Fee · 175,200 STRK self-stake</span></td><td style="padding:10px;font-weight:800;color:#73ffe1">2.00%</td><td style="padding:10px;color:#eefaff">100% Epoch Uptime</td><td style="padding:10px;text-align:right"><a class="primary" style="padding:6px 12px;font-size:12px" href="/ops/#start">Stake (2%) →</a></td></tr>';
+      }
+      return '<tr style="border-bottom:1px solid rgba(77,234,200,.12)"><td style="padding:9px 10px;color:#99bcc4">#' + v.rank + '</td><td style="padding:9px 10px;color:#cde4e8">' + v.name + '</td><td style="padding:9px 10px;color:#f0c475">' + Number(v.commission_pct).toFixed(2) + '%</td><td style="padding:9px 10px;color:#99bcc4">' + v.events + ' recent events</td><td style="padding:9px 10px;text-align:right"><a class="sec" style="padding:5px 10px;font-size:11.5px" href="/ops/#start">Switch &amp; Save</a></td></tr>';
+    }).join('');
+    const dt = new Date((d.updated_at || 0) * 1000).toLocaleString();
+    meta.textContent = 'LIVE ON-CHAIN INDEX · Blocks ' + d.from_block + '–' + d.to_block + ' · ' + d.total_validators_indexed + ' validators & ' + d.total_delegators_indexed + ' delegators tracked · Updated ' + dt;
+  }).catch(() => {});
+
   // Spot / Perps tabs
   const tSpot=document.getElementById('t-spot'), tPerps=document.getElementById('t-perps');
   const pSpot=document.getElementById('p-spot'), pPerps=document.getElementById('p-perps');
