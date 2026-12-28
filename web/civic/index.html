@@ -97,7 +97,7 @@ footer{margin-top:44px;padding-top:20px;border-top:1px solid rgba(77,234,200,.15
     <span class="pill">THE HERO PROTOCOL · ADVALOREM HERO CIVIC STACK · SN_MAIN</span>
     <h1>RWA-Backed Citizen UBI.<br>Own Productive Shares. Stream Perpetual Yield.</h1>
     <p class="lead">Like SpaceX employee equity or a Sovereign Wealth Fund—on-chain. Lock productive RWAs and staking assets so principal stays intact forever while 98% of yield streams continuously as Citizen UBI, local scholarships, and tax offsets.</p>
-    <div class="btns" id="wallet-bar"><button type="button" onclick="window.openAvWalletModal(1)">Connect Wallet (6 Native)</button><button type="button" class="sec" onclick="window.openAvWalletModal(2)">Bridge from ETH · Base · Sol · BTC</button></div>
+    <div id="wallet-bar" style="display:none"></div>
     <!-- 3-Step RWA-Backed Citizen UBI Flow + Interactive Calculator -->
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:20px">
       <div class="box" style="padding:14px 16px;border-color:rgba(77,234,200,.35)">
@@ -1128,8 +1128,9 @@ document.addEventListener('DOMContentLoaded', function() { window.syncCivicButto
         window.__civicWallet = prov;
         const addr = String(prov.account?.address || prov.selectedAddress || '');
         if (addr && window.__refreshCivicBalances) window.__refreshCivicBalances(addr);
-        st.textContent = addr ? ('Connected: ' + addr.slice(0, 10) + '…' + addr.slice(-6)) : 'Connected!';
-        setTimeout(() => { m.style.display = 'none'; }, 700);
+        const shortA = addr ? (addr.slice(0, 8) + '…' + addr.slice(-4)) : 'Connected';
+        document.querySelectorAll('header nav a.btn').forEach((a) => { a.textContent = shortA; });
+        m.style.display = 'none';
       } catch (e) { st.textContent = 'Connection cancelled: ' + (e?.message || e); }
     });
   });

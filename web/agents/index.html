@@ -358,8 +358,9 @@ document.getElementById('copy-api').onclick=()=>{
         window.__civicWallet = prov;
         const addr = String(prov.account?.address || prov.selectedAddress || '');
         if (addr && window.__refreshCivicBalances) window.__refreshCivicBalances(addr);
-        st.textContent = addr ? ('Connected: ' + addr.slice(0, 10) + '…' + addr.slice(-6)) : 'Connected!';
-        setTimeout(() => { m.style.display = 'none'; }, 700);
+        const shortA = addr ? (addr.slice(0, 8) + '…' + addr.slice(-4)) : 'Connected';
+        document.querySelectorAll('header nav a.btn').forEach((a) => { a.textContent = shortA; });
+        m.style.display = 'none';
       } catch (e) { st.textContent = 'Connection cancelled: ' + (e?.message || e); }
     });
   });
