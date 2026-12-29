@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Rounded square dark Starknet bunker background -->
+  <rect width="512" height="512" rx="108" fill="#041520"/>
+
+  <!-- Subtle outer border -->
+  <rect x="18" y="18" width="476" height="476" rx="92" fill="none" stroke="#4deac8" stroke-opacity="0.32" stroke-width="5"/>
+
+  <!-- Hexagonal Starknet vault emblem -->
+  <polygon points="256,56 426,154 426,358 256,456 86,358 86,154"
+           fill="#092432" stroke="#4deac8" stroke-width="12" stroke-linejoin="round"/>
+
+  <!-- Inner subtle violet-teal accent ring -->
+  <polygon points="256,82 403,167 403,345 256,430 109,345 109,167"
+           fill="none" stroke="#8b7cff" stroke-opacity="0.45" stroke-width="4" stroke-linejoin="round"/>
+
+  <!-- Bold geometric A (AdValorem turquoise) -->
+  <path d="M132 334 L208 164 L242 164 L292 334 L256 334 L245 294 L184 294 L168 334 Z M196 264 L236 264 L220 204 Z"
+        fill="#4deac8"/>
+
+  <!-- Bold geometric V (crisp white) -->
+  <path d="M262 164 L300 164 L330 284 L366 164 L402 164 L347 334 L312 334 Z"
+        fill="#f2fffc"/>
+
+  <!-- Bottom Starknet accent dot -->
+  <circle cx="256" cy="382" r="9" fill="#4deac8"/>
+</svg>
