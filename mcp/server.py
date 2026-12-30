@@ -9,7 +9,7 @@ import json, sys, urllib.request
 
 MANIFEST_URL = "https://starknet.advalorem.io/agents/manifest.json"
 LEADERBOARD_URL = "https://starknet.advalorem.io/trade/leaderboard.json"
-RPC_URL = "https://starknet.advalorem.io/ops/rpc"
+RPC_URL = "https://starknet-rpc.publicnode.com"
 AVNU_URL = "https://starknet.api.avnu.fi/swap/v2/quotes"
 HYPERLIQUID_URL = "https://api.hyperliquid.xyz/info"
 LEDGER_URL = "https://starknet.advalorem.io/agents/api/ledger"
