@@ -29,7 +29,7 @@ Autonomous agents and LLM runtimes (Claude, ChatGPT, custom Python/TypeScript ag
 
 - **Machine-Readable Agent Manifest:** [https://starknet.advalorem.io/agents/manifest.json](https://starknet.advalorem.io/agents/manifest.json)
 - **Live Validator & Delegator Intelligence JSON (refreshed every 6h):** [https://starknet.advalorem.io/trade/leaderboard.json](https://starknet.advalorem.io/trade/leaderboard.json)
-- **Open-Source MCP Server (`v2.1.0`, 9 tools):** [`mcp/server.py`](mcp/server.py)
+- **Open-Source MCP Server (`v2.2.0`, 13 tools — full site coverage):** [`mcp/server.py`](mcp/server.py) ([`mcp/server.json`](mcp/server.json))
 - **Zero-Dependency On-Chain Indexer:** [`scripts/starknet_validator_delegator_indexer.py`](scripts/starknet_validator_delegator_indexer.py)
 - **Cairo 2 Civic Vault Contract (`SRC5 + ERC-721 + ERC-2981`):** [`contracts/AdValoremCivicVault.cairo`](contracts/AdValoremCivicVault.cairo)
 

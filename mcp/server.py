@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
 """
-AdValorem Starknet Full-Site MCP Server v2.0.0 (stdio JSON-RPC 2.0)
-Connects Claude Desktop, ChatGPT MCP clients, and AgentNet runtimes to every part of
-starknet.advalorem.io: /ops/ (Validator & Pools), /agents/ (AgentNet), and /civic/ (Hero Civic Stack).
+AdValorem Starknet Full-Site MCP Server v2.2.0 (stdio JSON-RPC 2.0)
+Connects Claude Desktop, ChatGPT, Cursor, Cline, Windsurf, and AgentNet runtimes to 100% of
+starknet.advalorem.io: /ops/, /btc/, /perps/, /trade/, /agents/, and /civic/.
 Zero external dependencies (Python 3.10+ stdlib only).
 """
 import json, sys, urllib.request
 
 MANIFEST_URL = "https://starknet.advalorem.io/agents/manifest.json"
+LEADERBOARD_URL = "https://starknet.advalorem.io/trade/leaderboard.json"
 RPC_URL = "https://starknet.advalorem.io/ops/rpc"
-AVNU_URL = "https://starknet.advalorem.io/ops/avnu/quotes"
+AVNU_URL = "https://starknet.api.avnu.fi/swap/v2/quotes"
+HYPERLIQUID_URL = "https://api.hyperliquid.xyz/info"
 LEDGER_URL = "https://starknet.advalorem.io/agents/api/ledger"
 OWNER = "0x039f301ea4c44c3fa15c23aa41a49a57ad6f406cd8422b69752f0611c84ff54e"
 
@@ -20,17 +22,36 @@ TOKENS = {
     "WBTC": ("0x03fe2b97c1fd336e750087d68b9b867997fd64a2661ff3ca5a7c771641e8e7ac", 8),
 }
 
+BTC_AND_STRK_POOLS = {
+    "validator_address": OWNER,
+    "commission_pct": 2.00,
+    "uptime_pct": 100.0,
+    "self_stake_strk": 175200,
+    "wallets_supported": [
+        "Ready X", "Bramble (PQ)", "Braavos", "Cartridge Controller",
+        "OKX Wallet", "Keplr", "MetaMask Snap"
+    ],
+    "pools": [
+        {"asset": "STRK", "pool_contract": "0x03db230b2fa1826e8cedfe02597faeffd9a3af763d2c3b894c38a4fb01480671", "url": "https://starknet.advalorem.io/ops/#start"},
+        {"asset": "WBTC", "url": "https://starknet.advalorem.io/btc/"},
+        {"asset": "tBTC", "url": "https://starknet.advalorem.io/btc/"},
+        {"asset": "LBTC", "url": "https://starknet.advalorem.io/btc/"},
+        {"asset": "SolvBTC", "url": "https://starknet.advalorem.io/btc/"},
+    ]
+}
+
 CIVIC_VAULTS = {
-    "v2_class_hash": "0x4a2fcdbae1e13a3b5f7446f3760b09a5444501618724a35ca23a2d0c9a80186",
+    "v3_class_hash": "0x6fc1c524c9960d391b581675e56d54f57205eabe2c65cd8ef2d7c3723ec75e2",
     "deposit_entrypoint": "deposit(pool_id: felt252, amount: u256) -> token_id: u256",
-    "nft_rule": "1 Stakeholder NFT minted 1-to-1 per deposit",
+    "nft_rule": "1 Stakeholder NFT minted 1-to-1 per deposit (SRC5 + ERC-721 + ERC-2981)",
     "strk_pools": {"avSTRK": 1, "avRealEstate": 2, "avCarbon": 3},
     "vaults": [
         {
-            "name": "AdValoremCivicVault (STRK v1)",
+            "name": "AdValoremCivicVault (STRK v3)",
             "asset": "STRK",
             "cliff_days": 180,
             "fee_bps": 200,
+            "royalty_bps": 200,
             "address": "0x06aaa81537184221df25fa0a47a048e3d3c85adbea3346642179e7e8b7f12bb5",
             "voyager": "https://voyager.online/contract/0x06aaa81537184221df25fa0a47a048e3d3c85adbea3346642179e7e8b7f12bb5"
         },
@@ -72,30 +93,77 @@ CIVIC_VAULTS = {
 
 FAQS = {
     "ops": [
-        {"q": "How does delegating to AdValorem work?", "a": "Connect Ready X, Bramble, Braavos, OKX, or Keplr and delegate STRK or BTC assets into AdValorem's live Starknet Mainnet pools. Funds stay in Starknet's audited staking contract."},
+        {"q": "How does delegating to AdValorem work?", "a": "Connect Ready X, Bramble (PQ), Braavos, Cartridge Controller, OKX, Keplr, or MetaMask Snap and delegate STRK or BTC assets into AdValorem's live Starknet Mainnet pools."},
         {"q": "What is the validator fee?", "a": "Flat 2.00% commission on staking rewards across all five pools (STRK, WBTC, tBTC, LBTC, SolvBTC). You keep 98% of rewards."},
-        {"q": "Can I stake with USDC or ETH?", "a": "Yes—use the 1-Click Avnu Swap & Stake Zap on /ops/ to swap ETH or USDC into STRK and delegate in one transaction."}
+        {"q": "Can I stake with USDC or ETH?", "a": "Yes—use the AVNU Paymaster Swap & Stake flow on /trade/ or /ops/."}
+    ],
+    "btc": [
+        {"q": "Which Bitcoin wrappers are supported?", "a": "WBTC, tBTC, LBTC, and SolvBTC on Starknet Mainnet, all at a flat 2.00% validator commission."}
+    ],
+    "perps": [
+        {"q": "What does /perps/ offer?", "a": "A live Hyperliquid funding-rate scanner sorted by annualized APR plus collateral yield parking on Starknet."}
+    ],
+    "trade": [
+        {"q": "Does /trade/ support gasless swaps?", "a": "Yes—AVNU Paymaster routing is enabled alongside the Switch & Save calculator and +10% referral link generator."}
     ],
     "agents": [
-        {"q": "What is AgentNet on Starknet?", "a": "AgentNet lets AI agents discover AdValorem's pools via /agents/manifest.json, auto-compound with session keys (2% fee), and earn verified AgentNet Reward Points."},
-        {"q": "How do I connect Claude or ChatGPT?", "a": "Point your MCP client to mcp/server.py from github.com/ValoremFoundation/advalorem-starknet-civic."}
+        {"q": "What is AgentNet on Starknet?", "a": "AgentNet lets AI agents discover AdValorem's pools via /agents/manifest.json, auto-compound with scoped Starknet AA session keys (2% fee), settle via x402, and earn AgentNet Reward Points."},
+        {"q": "How do I connect Claude, Cursor, or ChatGPT?", "a": "Point your MCP client to mcp/server.py (v2.2.0, 13 tools) from github.com/ValoremFoundation/advalorem-starknet-civic."}
     ],
     "civic": [
-        {"q": "How do Civic Endowment Pools work?", "a": "Contributions to Layer 1 Civic Pools stake directly into AdValorem's Starknet Mainnet STRK pool so principal stays intact while yield funds the cause."},
-        {"q": "What are avUSTBL, avRealEstate, and avCarbon?", "a": "Live Starknet Mainnet v2 AdValoremCivicVault contracts wrapping US T-Bills, property yield, and carbon yield with portable ERC-721 Stakeholder NFTs, 2% ERC-2981 royalties, and anti-whale cliffs."}
+        {"q": "How do Civic Endowment Pools work?", "a": "Principal stays intact in AdValorem's Starknet Mainnet pools while recurring yield streams as perpetual Citizen UBI or Universal Basic Compute (x402 AI credits)."},
+        {"q": "What are avCIVIC Stakeholder NFTs?", "a": "Portable ERC-721 + ERC-2981 (2% royalty) NFTs minted 1-to-1 per deposit on Starknet Mainnet."}
     ]
 }
 
 TOOLS = [
     {
         "name": "get_site_navigation_and_urls",
-        "description": "List all live AdValorem Starknet portals (/ops/, /agents/, /civic/, /nyc, /nj), GitHub repo, and Discord.",
+        "description": "List all 6 live AdValorem Starknet portals (/ops/, /btc/, /perps/, /trade/, /agents/, /civic/), supported wallets (incl. Cartridge Controller), GitHub repo, and Discord.",
         "inputSchema": {"type": "object", "properties": {}}
     },
     {
         "name": "get_advalorem_manifest",
-        "description": "Fetch live AdValorem Starknet Mainnet pool addresses, fee rules (2%), and agent endpoints from /agents/manifest.json.",
+        "description": "Fetch live AdValorem Starknet Mainnet pool addresses, fee rules (2.00%), and agent endpoints from /agents/manifest.json.",
         "inputSchema": {"type": "object", "properties": {}}
+    },
+    {
+        "name": "get_btc_yield_pools",
+        "description": "Return all 5 live AdValorem Starknet Mainnet delegation pools (STRK, WBTC, tBTC, LBTC, SolvBTC), 2.00% fee, 100% uptime, and 7 supported wallets.",
+        "inputSchema": {"type": "object", "properties": {}}
+    },
+    {
+        "name": "get_validator_leaderboard",
+        "description": "Fetch the live 6-hour Starknet Validator & Overpaying/Idle Delegator Intelligence Leaderboard from /trade/leaderboard.json.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "view": {"type": "string", "enum": ["summary", "validators", "delegators"], "default": "summary"},
+                "limit": {"type": "integer", "default": 15}
+            }
+        }
+    },
+    {
+        "name": "get_perps_funding_rates",
+        "description": "Fetch live Hyperliquid perpetual funding rates (sorted by annualized APR) powering starknet.advalorem.io/perps/.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"limit": {"type": "integer", "default": 15}}
+        }
+    },
+    {
+        "name": "calculate_switch_and_save",
+        "description": "Calculate annual STRK and USD savings when switching a Starknet delegation from a competitor's commission % to AdValorem's flat 2.00% fee.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "staked_strk": {"type": "number", "description": "Amount of STRK staked"},
+                "current_commission_pct": {"type": "number", "description": "Current validator commission percentage (e.g. 10 for 10%)"},
+                "gross_apr_pct": {"type": "number", "default": 7.2},
+                "strk_price_usd": {"type": "number", "default": 0.055}
+            },
+            "required": ["staked_strk", "current_commission_pct"]
+        }
     },
     {
         "name": "get_pool_stake_and_rewards",
@@ -117,11 +185,11 @@ TOOLS = [
     },
     {
         "name": "get_avnu_zap_quote",
-        "description": "Get a live Starknet Mainnet Avnu swap quote (USDC/ETH -> STRK) with AdValorem's 2.00% integrator fee.",
+        "description": "Get a live Starknet Mainnet AVNU swap quote (USDC/ETH/WBTC -> STRK) with AdValorem integrator fee attribution and Paymaster support.",
         "inputSchema": {
             "type": "object",
             "properties": {
-                "sell_token": {"type": "string", "enum": ["ETH", "USDC"]},
+                "sell_token": {"type": "string", "enum": ["ETH", "USDC", "WBTC"]},
                 "amount_wei_hex": {"type": "string", "description": "Hex amount in base units, e.g. 0x5f5e100 for 100 USDC"}
             },
             "required": ["sell_token", "amount_wei_hex"]
@@ -134,27 +202,27 @@ TOOLS = [
     },
     {
         "name": "get_civic_vaults",
-        "description": "Return all 4 live Starknet Mainnet AdValoremCivicVault contracts (STRK v1 + avUSTBL, avRealEstate, avCarbon v2) with cliff & royalty specs.",
+        "description": "Return all 4 live Starknet Mainnet AdValoremCivicVault contracts (STRK v3 + avUSTBL, avRealEstate, avCarbon v2) with cliff & royalty specs.",
         "inputSchema": {"type": "object", "properties": {}}
     },
     {
         "name": "get_track_b_corporate_ubi_brief",
-        "description": "Return the Track B Corporate Equity / RWA -> Liquidity Pool -> avCIVIC Stakeholder NFT -> Perpetual Citizen UBI brief for business outreach and AgentNet automations.",
+        "description": "Return the Track B Corporate Equity / RWA -> Liquidity Pool -> avCIVIC Stakeholder NFT -> Perpetual Citizen UBI & Universal Basic Compute brief.",
         "inputSchema": {"type": "object", "properties": {}}
     },
     {
         "name": "get_faq",
-        "description": "Return plain-English FAQs for /ops/, /agents/, /civic/, or all pages.",
+        "description": "Return plain-English FAQs for /ops/, /btc/, /perps/, /trade/, /agents/, /civic/, or all pages.",
         "inputSchema": {
             "type": "object",
-            "properties": {"page": {"type": "string", "enum": ["ops", "agents", "civic", "all"], "default": "all"}}
+            "properties": {"page": {"type": "string", "enum": ["ops", "btc", "perps", "trade", "agents", "civic", "all"], "default": "all"}}
         }
     }
 ]
 
 def http_json(url, payload=None):
     data = json.dumps(payload).encode() if payload is not None else None
-    headers = {"User-Agent": "advalorem-mcp/2.0"}
+    headers = {"User-Agent": "advalorem-mcp/2.2"}
     if data:
         headers["Content-Type"] = "application/json"
     req = urllib.request.Request(url, data=data, headers=headers)
@@ -162,19 +230,74 @@ def http_json(url, payload=None):
         return json.loads(r.read().decode("utf-8"))
 
 def call_tool(name, args):
+    args = args or {}
     if name == "get_site_navigation_and_urls":
         return {
-            "ops": "https://starknet.advalorem.io/ops/#validator",
+            "ops": "https://starknet.advalorem.io/ops/",
+            "validator_leaderboard": "https://starknet.advalorem.io/ops/#validator",
+            "btc": "https://starknet.advalorem.io/btc/",
+            "perps": "https://starknet.advalorem.io/perps/",
+            "trade": "https://starknet.advalorem.io/trade/",
             "agents": "https://starknet.advalorem.io/agents/",
             "civic": "https://starknet.advalorem.io/civic/",
-            "nyc": "https://starknet.advalorem.io/nyc",
-            "nj": "https://starknet.advalorem.io/nj",
             "manifest": MANIFEST_URL,
+            "leaderboard_json": LEADERBOARD_URL,
+            "wallets_supported": BTC_AND_STRK_POOLS["wallets_supported"],
+            "avnu_paymaster": True,
             "github": "https://github.com/ValoremFoundation/advalorem-starknet-civic",
-            "discord": "https://discord.gg/8AYXu7YTsz"
+            "discord": "https://discord.gg/8AYXu7YTsz",
+            "email": "info@advalorem.io"
         }
     if name == "get_advalorem_manifest":
         return http_json(MANIFEST_URL)
+    if name == "get_btc_yield_pools":
+        return BTC_AND_STRK_POOLS
+    if name == "get_validator_leaderboard":
+        lb = http_json(LEADERBOARD_URL)
+        view = args.get("view", "summary")
+        limit = max(1, min(int(args.get("limit", 15)), 100))
+        if view == "validators":
+            return {"updated_at": lb.get("updated_at"), "validators": lb.get("validators", [])[:limit]}
+        if view == "delegators":
+            return {"updated_at": lb.get("updated_at"), "delegators": lb.get("delegators", [])[:limit]}
+        return {
+            "updated_at": lb.get("updated_at"),
+            "validator_count": len(lb.get("validators", [])),
+            "delegator_count": len(lb.get("delegators", [])),
+            "advalorem_commission_pct": 2.0,
+            "top_validators": lb.get("validators", [])[:5],
+            "top_overpaying_delegators": lb.get("delegators", [])[:5],
+        }
+    if name == "get_perps_funding_rates":
+        limit = max(1, min(int(args.get("limit", 15)), 50))
+        meta, ctxs = http_json(HYPERLIQUID_URL, {"type": "metaAndAssetCtxs"})
+        rows = []
+        for m, c in zip(meta.get("universe", []), ctxs):
+            fr = float(c.get("funding", 0.0))
+            rows.append({
+                "coin": m.get("name"),
+                "hourly_funding_pct": round(fr * 100, 6),
+                "annualized_apr_pct": round(fr * 24 * 365 * 100, 2),
+                "mark_px": float(c.get("markPx", 0.0)),
+                "open_interest": float(c.get("openInterest", 0.0)),
+            })
+        rows.sort(key=lambda x: abs(x["annualized_apr_pct"]), reverse=True)
+        return {"source": "Hyperliquid", "portal": "https://starknet.advalorem.io/perps/", "top_funding": rows[:limit]}
+    if name == "calculate_switch_and_save":
+        staked = float(args["staked_strk"])
+        cur_comm = float(args["current_commission_pct"])
+        gross_apr = float(args.get("gross_apr_pct", 7.2)) / 100.0
+        price = float(args.get("strk_price_usd", 0.055))
+        diff = max(0.0, (cur_comm - 2.0) / 100.0)
+        extra_strk = staked * gross_apr * diff
+        return {
+            "staked_strk": staked,
+            "current_commission_pct": cur_comm,
+            "advalorem_commission_pct": 2.0,
+            "extra_strk_per_year": round(extra_strk, 2),
+            "extra_usd_per_year": round(extra_strk * price, 2),
+            "delegate_url": "https://starknet.advalorem.io/ops/#start"
+        }
     if name == "get_pool_stake_and_rewards":
         addr = args["wallet_address"]
         res = http_json(RPC_URL, {
@@ -208,7 +331,7 @@ def call_tool(name, args):
     if name == "get_avnu_zap_quote":
         sell = TOKENS[args["sell_token"]][0]
         buy = TOKENS["STRK"][0]
-        q = f"{AVNU_URL}?sellTokenAddress={sell}&buyTokenAddress={buy}&sellAmount={args['amount_wei_hex']}&integratorFees=0xc8&integratorFeeRecipient={OWNER}&integratorName=AdValorem"
+        q = f"{AVNU_URL}?sellTokenAddress={sell}&buyTokenAddress={buy}&sellAmount={args['amount_wei_hex']}&integratorFees=0x14&integratorFeeRecipient={OWNER}"
         return http_json(q)
     if name == "get_agentnet_reward_ledger":
         return http_json(LEDGER_URL)
@@ -216,39 +339,40 @@ def call_tool(name, args):
         return CIVIC_VAULTS
     if name == "get_track_b_corporate_ubi_brief":
         return {
-            "program": "AdValorem Hero Civic Stack — Track B (Corporate Equity / RWA Citizen UBI)",
-            "model": "Convert corporate equity or RWA reserves into a time-locked Starknet liquidity pool -> mint 1-to-1 portable ERC-721 avCIVIC Stakeholder NFTs -> stream 98% of recurring yield as perpetual Citizen UBI, scholarships, or local tax offsets without selling principal.",
+            "program": "AdValorem Hero Civic Stack — Track B (Corporate Equity / RWA Citizen UBI & Universal Basic Compute)",
+            "model": "Lock STRK/BTC or RWA reserves in a Starknet vault -> mint 1-to-1 portable ERC-721 avCIVIC Stakeholder NFTs -> stream 98% of recurring yield as perpetual Citizen UBI or Universal Basic Compute (AgentNet x402 AI credits).",
             "live_v3_contract": "0x06aaa81537184221df25fa0a47a048e3d3c85adbea3346642179e7e8b7f12bb5",
             "economics": {"user_yield_pct": 98.0, "protocol_fee_pct": 2.0, "erc2981_royalty_pct": 2.0, "cliff_protection": "30-180d IPO cliff + 15-25% epoch cap"},
             "live_urls": {"civic": "https://starknet.advalorem.io/civic/", "ops": "https://starknet.advalorem.io/ops/", "agents": "https://starknet.advalorem.io/agents/", "github": "https://github.com/ValoremFoundation/advalorem-starknet-civic"},
             "onboarding_contact": "info@advalorem.io"
         }
     if name == "get_faq":
-        page = (args or {}).get("page", "all")
+        page = args.get("page", "all")
         return FAQS if page == "all" else {page: FAQS.get(page, [])}
     raise ValueError(f"Unknown tool: {name}")
 
-for line in sys.stdin:
-    line = line.strip()
-    if not line:
-        continue
-    req = json.loads(line)
-    rid = req.get("id")
-    method = req.get("method")
-    try:
-        if method == "initialize":
-            res = {"protocolVersion": "2024-11-05", "capabilities": {"tools": {}}, "serverInfo": {"name": "advalorem-starknet-mcp", "version": "2.1.0"}}
-        elif method == "tools/list":
-            res = {"tools": TOOLS}
-        elif method == "tools/call":
-            out = call_tool(req["params"]["name"], req["params"].get("arguments", {}))
-            res = {"content": [{"type": "text", "text": json.dumps(out, indent=2)}]}
-        else:
-            res = {}
-        if rid is not None:
-            sys.stdout.write(json.dumps({"jsonrpc": "2.0", "id": rid, "result": res}) + "\n")
-            sys.stdout.flush()
-    except Exception as e:
-        if rid is not None:
-            sys.stdout.write(json.dumps({"jsonrpc": "2.0", "id": rid, "error": {"code": -32000, "message": str(e)}}) + "\n")
-            sys.stdout.flush()
+if __name__ == "__main__":
+    for line in sys.stdin:
+        line = line.strip()
+        if not line:
+            continue
+        req = json.loads(line)
+        rid = req.get("id")
+        method = req.get("method")
+        try:
+            if method == "initialize":
+                res = {"protocolVersion": "2024-11-05", "capabilities": {"tools": {}}, "serverInfo": {"name": "advalorem-starknet-mcp", "version": "2.2.0"}}
+            elif method == "tools/list":
+                res = {"tools": TOOLS}
+            elif method == "tools/call":
+                out = call_tool(req["params"]["name"], req["params"].get("arguments", {}))
+                res = {"content": [{"type": "text", "text": json.dumps(out, indent=2)}]}
+            else:
+                res = {}
+            if rid is not None:
+                sys.stdout.write(json.dumps({"jsonrpc": "2.0", "id": rid, "result": res}) + "\n")
+                sys.stdout.flush()
+        except Exception as e:
+            if rid is not None:
+                sys.stdout.write(json.dumps({"jsonrpc": "2.0", "id": rid, "error": {"code": -32000, "message": str(e)}}) + "\n")
+                sys.stdout.flush()
