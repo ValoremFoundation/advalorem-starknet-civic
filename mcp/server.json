@@ -1,15 +1,16 @@
 {
-  "name": "io.advalorem.starknet/advalorem-starknet-mcp",
-  "version": "2.2.0",
-  "description": "Zero-dependency Starknet Mainnet MCP server (13 tools) covering 2.00% STRK & BTC staking pools, live validator/delegator leaderboard, Hyperliquid perps funding scanner, AVNU Paymaster quotes, AgentNet ledger, and Civic RWA/UBI vaults.",
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.ValoremFoundation/advalorem-starknet-mcp",
+  "description": "Starknet Mainnet 2.00% STRK/BTC staking, validator leaderboard, AVNU swaps, Hyperliquid & RWA.",
   "repository": {
     "url": "https://github.com/ValoremFoundation/advalorem-starknet-civic",
     "source": "github"
   },
-  "homepage": "https://starknet.advalorem.io/ops/",
-  "license": "MIT",
-  "transport": "stdio",
-  "command": "python3",
-  "args": ["mcp/server.py"],
-  "tags": ["starknet", "defi", "staking", "bitcoin", "btcfi", "perps", "hyperliquid", "avnu", "rwa", "ai-agents", "web3", "crypto"]
+  "version": "2.2.0",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://starknet.advalorem.io/mcp"
+    }
+  ]
 }
