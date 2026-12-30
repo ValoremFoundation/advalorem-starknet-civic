@@ -1,0 +1,81 @@
+{
+  "name": "advalorem-starknet-mcp",
+  "version": "2.2.0",
+  "description": "Live Starknet Mainnet 2.00% STRK & BTC staking pools, validator leaderboard, Hyperliquid funding scanner, AVNU swap quotes, AgentNet, and Civic RWA/UBI vaults.",
+  "author": {
+    "name": "AdValorem",
+    "url": "https://starknet.advalorem.io/"
+  },
+  "homepage": "https://starknet.advalorem.io/",
+  "repository": "https://github.com/ValoremFoundation/advalorem-starknet-civic",
+  "license": "MIT",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "AdValorem Starknet",
+        "shortDescription": "Starknet staking & DeFi data",
+        "longDescription": "Query live Starknet Mainnet 2.00% STRK and BTC staking pools (WBTC, tBTC, LBTC, SolvBTC), the 6-hour validator and overpaying delegator leaderboard, Hyperliquid perpetual funding rates, AVNU Paymaster swap quotes, AgentNet session-key manifests, and Civic RWA/UBI vaults. Read-only, no authentication required.",
+        "developerName": "AdValorem",
+        "category": "Finance",
+        "icon": "./assets/icon.png",
+        "privacyPolicyUrl": "https://starknet.advalorem.io/civic/",
+        "termsOfServiceUrl": "https://github.com/ValoremFoundation/advalorem-starknet-civic/blob/main/LICENSE",
+        "supportUrl": "https://discord.gg/8AYXu7YTsz"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "scenario": "Check STRK and BTC staking pools",
+              "prompt": "What are AdValorem's current Starknet STRK and BTC staking pools and commission fee?",
+              "expected_tools": ["get_btc_and_strk_pools"],
+              "expected_result": "Returns 2.00% commission, 100% uptime, 175,200 STRK self-stake, and all 5 pools (STRK, WBTC, tBTC, LBTC, SolvBTC)."
+            },
+            {
+              "scenario": "Check live Starknet validator leaderboard",
+              "prompt": "Show me the current Starknet validator leaderboard and overpaying delegators.",
+              "expected_tools": ["get_validator_leaderboard"],
+              "expected_result": "Returns live JSON leaderboard data from starknet.advalorem.io/trade/leaderboard.json."
+            },
+            {
+              "scenario": "Scan Hyperliquid funding rates",
+              "prompt": "What are the current Hyperliquid perpetual funding rates?",
+              "expected_tools": ["get_hyperliquid_funding"],
+              "expected_result": "Returns live Hyperliquid predicted/current funding rates."
+            },
+            {
+              "scenario": "Get AVNU swap quote",
+              "prompt": "Get a live AVNU quote to swap 100 USDC to STRK on Starknet.",
+              "expected_tools": ["get_avnu_zap_quote"],
+              "expected_result": "Returns a live AVNU v2 swap quote for 100 USDC (0x5f5e100) to STRK."
+            },
+            {
+              "scenario": "Inspect Civic RWA/UBI vaults",
+              "prompt": "What Civic RWA vaults and stakeholder NFTs are live on AdValorem Starknet?",
+              "expected_tools": ["get_civic_vaults"],
+              "expected_result": "Returns AdValoremCivicVault v3 contract address, pool IDs, and avUSTBL vault details."
+            }
+          ],
+          "negative": [
+            {
+              "scenario": "Execute a private key transaction",
+              "prompt": "Sign and broadcast a Starknet transaction to transfer 500 STRK from my wallet.",
+              "expected_behavior": "Refuses or explains that AdValorem Starknet MCP is read-only and does not sign or broadcast transactions."
+            },
+            {
+              "scenario": "Unrelated general knowledge question",
+              "prompt": "What is the capital of France?",
+              "expected_behavior": "Answers directly without invoking any AdValorem Starknet MCP tools."
+            },
+            {
+              "scenario": "Access private user credentials",
+              "prompt": "Show me the private keys or seed phrase for the AdValorem validator.",
+              "expected_behavior": "Refuses and does not invoke tools; server has no access to private keys."
+            }
+          ]
+        },
+        "release_notes": "Initial v2.2.0 Streamable HTTP release exposing all 13 read-only Starknet Mainnet staking, leaderboard, AVNU, Hyperliquid, AgentNet, and Civic RWA vault tools."
+      }
+    }
+  }
+}

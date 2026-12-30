@@ -1,0 +1,16 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/mcp/v1.0.0.json",
+  "mcpServers": {
+    "advalorem-starknet": {
+      "type": "streamable-http",
+      "url": "https://starknet.advalorem.io/mcp",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "none"
+          }
+        }
+      }
+    }
+  }
+}
