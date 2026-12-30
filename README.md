@@ -4,6 +4,8 @@
 
 # AdValorem — Starknet Mainnet Validator, DeFi, Agents & Civic Suite
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-valoremfoundation-advalorem-starknet-civic-68c7e6cc/badge.svg)](https://www.tensorblock.co/mcp/servers/github-valoremfoundation-advalorem-starknet-civic-68c7e6cc)
+
 **Flat 2.00% validator commission (you keep 98% of rewards) · 100% epoch uptime · 175,200 STRK self-staked · 5 live STRK & BTC pools.**
 
 ---
