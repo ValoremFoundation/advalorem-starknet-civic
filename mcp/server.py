@@ -26,7 +26,9 @@ BTC_AND_STRK_POOLS = {
     "validator_address": OWNER,
     "commission_pct": 2.00,
     "uptime_pct": 100.0,
-    "self_stake_strk": 175200,
+    "self_stake_strk": 200000,
+    "pooled_strk": 87153,
+    "total_validated_strk": 287153,
     "wallets_supported": [
         "Ready X", "Bramble (PQ)", "Braavos", "Cartridge Controller",
         "OKX Wallet", "Keplr", "MetaMask Snap"
