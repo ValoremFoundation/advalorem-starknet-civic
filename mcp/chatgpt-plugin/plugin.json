@@ -28,7 +28,7 @@
             {
               "scenario": "Check STRK and BTC staking pools",
               "prompt": "What are AdValorem's current Starknet STRK and BTC staking pools and commission fee?",
-              "expected_tools": ["get_btc_and_strk_pools"],
+              "expected_tools": ["get_btc_yield_pools"],
               "expected_result": "Returns 2.00% commission, 100% uptime, 175,200 STRK self-stake, and all 5 pools (STRK, WBTC, tBTC, LBTC, SolvBTC)."
             },
             {
@@ -40,7 +40,7 @@
             {
               "scenario": "Scan Hyperliquid funding rates",
               "prompt": "What are the current Hyperliquid perpetual funding rates?",
-              "expected_tools": ["get_hyperliquid_funding"],
+              "expected_tools": ["get_perps_funding_rates"],
               "expected_result": "Returns live Hyperliquid predicted/current funding rates."
             },
             {
