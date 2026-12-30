@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "advalorem-starknet": {
+      "command": "python3",
+      "args": ["mcp/server.py"],
+      "description": "Zero-dependency Starknet Mainnet MCP server (v2.2.0, 13 tools) for 2.00% STRK & BTC staking pools, live validator/delegator leaderboard, Hyperliquid perps funding scanner, AVNU Paymaster quotes, AgentNet, and Civic RWA/UBI vaults."
+    }
+  }
+}
