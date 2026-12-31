@@ -155,7 +155,7 @@ TOOLS = [
     },
     {
         "name": "calculate_switch_and_save",
-        "description": "Calculate annual STRK and USD savings when switching a Starknet delegation from a competitor's commission % to AdValorem's flat 2.00% fee.",
+        "description": "Calculate annual STRK staking reward difference between a given validator commission percentage and a 2.00% commission rate for a specified stake amount.",
         "inputSchema": {
             "type": "object",
             "properties": {
